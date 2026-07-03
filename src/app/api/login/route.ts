@@ -1,19 +1,17 @@
 import { NextResponse } from "next/server";
-
-async function hashValue(value: string) {
-  const data = new TextEncoder().encode(value);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-
-  return Array.from(new Uint8Array(hashBuffer))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-}
+import {
+  createSessionToken,
+  getAppPassword,
+  getAuthCookieName,
+} from "../../../lib/auth/session";
 
 export async function POST(request: Request) {
   const { password } = await request.json();
 
-  const appPassword = process.env.APP_PASSWORD;
-  const cookieName = process.env.AUTH_COOKIE_NAME || "inventorybox_auth";
+  const submittedPassword =
+    typeof password === "string" ? password.trim() : "";
+  const appPassword = getAppPassword();
+  const cookieName = getAuthCookieName();
 
   if (!appPassword) {
     return NextResponse.json(
@@ -22,14 +20,23 @@ export async function POST(request: Request) {
     );
   }
 
-  if (password !== appPassword) {
+  if (submittedPassword !== appPassword) {
     return NextResponse.json(
-      { message: "Invalid password" },
+      {
+        message: "Invalid password",
+        debug:
+          process.env.NODE_ENV === "development"
+            ? {
+                submittedLength: submittedPassword.length,
+                expectedLength: appPassword.length,
+              }
+            : undefined,
+      },
       { status: 401 }
     );
   }
 
-  const sessionValue = await hashValue(`inventorybox:${appPassword}`);
+  const sessionValue = await createSessionToken(appPassword);
 
   const response = NextResponse.json({ ok: true });
 

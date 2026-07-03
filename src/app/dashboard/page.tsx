@@ -1,39 +1,22 @@
 import Link from "next/link";
+import {
+  CalendarClock,
+  Dumbbell,
+  FileText,
+  NotebookPen,
+  Package,
+  Plus,
+  Receipt,
+  Settings,
+  Sparkles,
+  Target,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import { LogoutButton } from "../../components/dashboard/logout-button";
-
-const summaryCards = [
-  {
-    label: "Items",
-    value: "24",
-    detail: "5 items running low",
-    accent: "bg-emerald-500",
-  },
-  {
-    label: "Notes",
-    value: "8",
-    detail: "2 updated this week",
-    accent: "bg-sky-500",
-  },
-  {
-    label: "Expenses",
-    value: "3,250",
-    detail: "THB this month",
-    accent: "bg-amber-500",
-  },
-  {
-    label: "Bills",
-    value: "4",
-    detail: "2 unpaid",
-    accent: "bg-rose-500",
-  },
-];
-
-const quickLinks = [
-  { label: "Items", href: "/items", description: "ของใช้ส่วนตัว" },
-  { label: "Notes", href: "/notes", description: "โน้ตและบันทึก" },
-  { label: "Expenses", href: "/expenses", description: "รายจ่ายประจำวัน" },
-  { label: "Bills", href: "/bills", description: "บิลรายเดือน" },
-];
+import { LanguageToggle } from "../../components/layout/language-toggle";
+import { ThemeToggle } from "../../components/layout/theme-toggle";
+import { getServerDictionary } from "../../i18n/server";
 
 const recentItems = [
   ["Facial cleanser", "Skincare", "เหลือ 1 ขวด"],
@@ -47,73 +30,198 @@ const upcomingBills = [
   ["iCloud", "35 THB", "Due 18 Jul"],
 ];
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const { locale, t } = await getServerDictionary();
+  const summaryCards = [
+    {
+      label: "Items",
+      value: "24",
+      detail: t.dashboard.summary.itemsDetail,
+      accent: "bg-[#3381B1]",
+      icon: Package,
+      cardTone: "tone-card-blue",
+      iconTone: "tone-icon-blue",
+    },
+    {
+      label: "Notes",
+      value: "8",
+      detail: t.dashboard.summary.notesDetail,
+      accent: "bg-[#F3BC3C]",
+      icon: NotebookPen,
+      cardTone: "tone-card-gold",
+      iconTone: "tone-icon-gold",
+    },
+    {
+      label: "Expenses",
+      value: "3,250",
+      detail: t.dashboard.summary.expensesDetail,
+      accent: "bg-[#F18846]",
+      icon: Wallet,
+      cardTone: "tone-card-orange",
+      iconTone: "tone-icon-orange",
+    },
+    {
+      label: "Bills",
+      value: "4",
+      detail: t.dashboard.summary.billsDetail,
+      accent: "bg-[#374756]",
+      icon: CalendarClock,
+      cardTone: "tone-card-charcoal",
+      iconTone: "tone-icon-charcoal",
+    },
+  ];
+  const quickLinks = [
+    {
+      label: "Items",
+      href: "/items",
+      description: t.dashboard.links.items,
+      icon: Package,
+      cardTone: "tone-card-blue",
+      tone: "tone-icon-blue",
+    },
+    {
+      label: "Notes",
+      href: "/notes",
+      description: t.dashboard.links.notes,
+      icon: NotebookPen,
+      cardTone: "tone-card-gold",
+      tone: "tone-icon-gold",
+    },
+    {
+      label: "Expenses",
+      href: "/expenses",
+      description: t.dashboard.links.expenses,
+      icon: Receipt,
+      cardTone: "tone-card-orange",
+      tone: "tone-icon-orange",
+    },
+    {
+      label: "Bills",
+      href: "/bills",
+      description: t.dashboard.links.bills,
+      icon: CalendarClock,
+      cardTone: "tone-card-charcoal",
+      tone: "tone-icon-charcoal",
+    },
+    {
+      label: "Running",
+      href: "/running",
+      description: t.dashboard.links.running,
+      icon: TrendingUp,
+      cardTone: "tone-card-blue",
+      tone: "tone-icon-blue",
+    },
+    {
+      label: "Workouts",
+      href: "/workouts",
+      description: t.dashboard.links.workouts,
+      icon: Dumbbell,
+      cardTone: "tone-card-gold",
+      tone: "tone-icon-gold",
+    },
+  ];
+
   return (
-    <main className="min-h-svh bg-[#f6f7f9] text-slate-950">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
+    <main className="app-page">
+      <div className="app-shell">
         {/* Top navigation */}
-        <header className="flex flex-col gap-4 rounded-lg border border-slate-200 bg-white px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <header className="app-panel flex flex-col gap-4 rounded-2xl px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div className="flex items-center gap-3">
-            <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-slate-950 text-sm font-black text-white">
+            <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#0C2C5B] text-sm font-black text-white shadow-sm">
               IB
             </div>
             <div>
               <p className="text-sm font-semibold text-slate-950">
-                InventoryBox
+                {t.app.name}
               </p>
-              <p className="text-xs text-slate-500">Personal dashboard</p>
+              <p className="text-xs text-slate-500">{t.app.tagline}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <LanguageToggle currentLocale={locale} />
+            <ThemeToggle />
             <Link
               href="/settings"
-              className="h-10 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+              className="app-secondary-action inline-flex h-10 items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5"
             >
-              Settings
+              <Settings className="size-4" aria-hidden="true" />
+              {t.common.settings}
             </Link>
-            <LogoutButton />
+            <LogoutButton
+              label={t.common.logout}
+              pendingLabel={t.common.loggingOut}
+            />
           </div>
         </header>
 
         {/* Page heading */}
-        <section className="rounded-lg bg-slate-950 px-5 py-6 text-white shadow-sm sm:px-6 lg:px-8 lg:py-8">
-          <p className="text-sm font-medium text-emerald-300">
-            วันนี้ใน InventoryBox
-          </p>
-          <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <section className="relative overflow-hidden rounded-2xl border border-[#173E73] bg-[#0C2C5B] px-5 py-6 text-white shadow-[0_18px_40px_rgba(12,44,91,0.18)] sm:px-6 lg:px-8 lg:py-8">
+          <div className="pointer-events-none absolute -right-16 -top-16 size-52 rounded-full bg-[#3381B1]/25 blur-3xl" />
+          <div className="pointer-events-none absolute bottom-0 right-24 size-40 rounded-full bg-[#F3BC3C]/12 blur-2xl" />
+          <div className="relative grid gap-6 lg:grid-cols-[1fr_360px] lg:items-center">
             <div>
-              <h1 className="max-w-3xl text-3xl font-bold leading-tight sm:text-4xl">
-                ภาพรวมของใช้ โน้ต รายจ่าย และบิลของคุณ
+              <p className="inline-flex items-center gap-2 text-sm font-medium text-[#A8D3E8]">
+                <Sparkles className="size-4" aria-hidden="true" />
+                {t.dashboard.today}
+              </p>
+              <h1 className="mt-3 max-w-3xl text-3xl font-bold leading-tight sm:text-4xl">
+                {t.dashboard.title}
               </h1>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
-                ตอนนี้ใช้ mock data ก่อน เพื่อจัดหน้าและ flow ให้ครบ
-                แล้วค่อยเชื่อม Google Sheet / Drive ในขั้นถัดไป
+                {t.dashboard.description}
               </p>
+
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                <Link
+                  href="/items"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#F3BC3C] px-5 text-sm font-bold text-[#0C2C5B] shadow-[0_8px_18px_rgba(243,188,60,0.18)] transition hover:-translate-y-0.5 hover:bg-[#F4C85A] sm:w-auto"
+                >
+                  <Plus className="size-4" aria-hidden="true" />
+                  {t.dashboard.addItem}
+                </Link>
+                <Link
+                  href="/expenses"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/20 px-5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(0,0,0,0.12)] backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/25 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/25 sm:w-auto"
+                >
+                  <Receipt className="size-4" aria-hidden="true" />
+                  Expenses
+                </Link>
+              </div>
             </div>
 
-            <Link
-              href="/items"
-              className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-emerald-400 px-5 text-sm font-bold text-slate-950 transition hover:bg-emerald-300 sm:w-auto"
-            >
-              Add item
-            </Link>
+            <div className="rounded-xl border border-white/15 bg-white/[0.08] p-4 shadow-[0_12px_28px_rgba(0,0,0,0.08)] backdrop-blur">
+              <div className="flex items-center justify-between">
+                <p className="inline-flex items-center gap-2 text-sm font-bold">
+                  <Target className="size-4 text-[#A8D3E8]" aria-hidden="true" />
+                  {t.dashboard.todayFocus}
+                </p>
+                <span className="rounded-full bg-[#F3BC3C]/15 px-2.5 py-1 text-xs font-bold text-[#F3BC3C]">
+                  Live mock
+                </span>
+              </div>
+            </div>
           </div>
         </section>
 
         {/* Summary cards */}
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
           {summaryCards.map((card) => (
             <div
               key={card.label}
-              className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm"
+              className={`rounded-2xl border p-5 shadow-[0_14px_32px_rgba(12,44,91,0.1)] transition hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(12,44,91,0.14)] ${card.cardTone}`}
             >
               <div className="flex items-center justify-between gap-4">
-                <p className="text-sm font-medium text-slate-500">
-                  {card.label}
-                </p>
+                <div
+                  className={`grid size-10 place-items-center rounded-lg shadow-sm ${card.iconTone}`}
+                >
+                  <card.icon className="size-5" aria-hidden="true" />
+                </div>
                 <span className={`size-2.5 rounded-full ${card.accent}`} />
               </div>
+              <p className="mt-4 text-sm font-medium text-slate-500">
+                {card.label}
+              </p>
               <p className="mt-4 text-3xl font-bold tracking-tight text-slate-950">
                 {card.value}
               </p>
@@ -122,42 +230,52 @@ export default function DashboardPage() {
           ))}
         </section>
 
-        <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+        <div className="grid gap-6 2xl:grid-cols-[1fr_340px]">
           {/* Main content */}
           <section className="grid gap-6">
-            <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="app-panel rounded-2xl p-5">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <h2 className="text-lg font-bold text-slate-950">
-                    Quick access
+                    {t.dashboard.quickAccess}
                   </h2>
                   <p className="mt-1 text-sm text-slate-500">
-                    ไปยังหมวดที่ใช้บ่อย
+                    {t.dashboard.quickAccessDescription}
                   </p>
                 </div>
               </div>
 
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <div className="mt-5 grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
                 {quickLinks.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className="rounded-lg border border-slate-200 p-4 transition hover:border-emerald-300 hover:bg-emerald-50"
+                    className={`group rounded-2xl border p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(12,44,91,0.12)] ${link.cardTone}`}
                   >
-                    <p className="font-semibold text-slate-950">
-                      {link.label}
-                    </p>
-                    <p className="mt-1 text-sm text-slate-500">
-                      {link.description}
-                    </p>
+                    <div className="flex items-start gap-3">
+                      <div
+                        className={`grid size-11 shrink-0 place-items-center rounded-xl shadow-sm ring-1 ring-[#C8DCEB] transition group-hover:scale-105 ${link.tone}`}
+                      >
+                        <link.icon className="size-5" aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-slate-950">
+                          {link.label}
+                        </p>
+                        <p className="mt-1 text-sm text-slate-500">
+                          {link.description}
+                        </p>
+                      </div>
+                    </div>
                   </Link>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-lg font-bold text-slate-950">
-                Recent items
+            <div className="app-panel rounded-2xl p-5">
+              <h2 className="inline-flex items-center gap-2 text-lg font-bold text-slate-950">
+                <Package className="size-5 text-[#3381B1]" aria-hidden="true" />
+                {t.dashboard.recentItems}
               </h2>
 
               <div className="mt-4 divide-y divide-slate-100">
@@ -179,16 +297,20 @@ export default function DashboardPage() {
 
           {/* Side content */}
           <aside className="grid gap-6">
-            <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-lg font-bold text-slate-950">
-                Upcoming bills
+            <div className="app-panel rounded-2xl p-5">
+              <h2 className="inline-flex items-center gap-2 text-lg font-bold text-slate-950">
+                <CalendarClock
+                  className="size-5 text-[#F18846]"
+                  aria-hidden="true"
+                />
+                {t.dashboard.upcomingBills}
               </h2>
 
               <div className="mt-4 grid gap-3">
                 {upcomingBills.map(([name, amount, dueDate]) => (
                   <div
                     key={name}
-                    className="rounded-lg border border-slate-100 bg-slate-50 p-4"
+                    className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-soft)] p-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -206,13 +328,13 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-5">
-              <p className="text-sm font-bold text-emerald-900">
-                Next step
+            <div className="app-panel rounded-2xl p-5">
+              <p className="inline-flex items-center gap-2 text-sm font-bold text-[#0C2C5B]">
+                <FileText className="size-4" aria-hidden="true" />
+                {t.dashboard.nextStep}
               </p>
-              <p className="mt-2 text-sm leading-6 text-emerald-800">
-                หลังจาก dashboard นี้พร้อมแล้ว ขั้นต่อไปคือทำหน้า Items
-                ให้เพิ่มและแสดงรายการจาก mock data ก่อน
+              <p className="mt-2 text-sm leading-6 text-[#374756]">
+                {t.dashboard.nextStepDescription}
               </p>
             </div>
           </aside>

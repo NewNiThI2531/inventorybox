@@ -7,6 +7,9 @@ export type PersonalItem = {
   price?: number;
   status?: string;
   note?: string;
+  barcode?: string;
+  imageUrl?: string;
+  imageFileId?: string;
   created_at?: string;
   updated_at?: string;
 };

@@ -1,4 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  getAppPassword,
+  getAuthCookieName,
+  isValidSessionToken,
+} from "./lib/auth/session";
 
 const protectedRoutes = [
   "/dashboard",
@@ -6,17 +11,10 @@ const protectedRoutes = [
   "/notes",
   "/expenses",
   "/bills",
+  "/running",
+  "/workouts",
   "/settings",
 ];
-
-async function hashValue(value: string) {
-  const data = new TextEncoder().encode(value);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-
-  return Array.from(new Uint8Array(hashBuffer))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-}
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
@@ -29,17 +27,16 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const appPassword = process.env.APP_PASSWORD;
-  const cookieName = process.env.AUTH_COOKIE_NAME || "inventorybox_auth";
+  const appPassword = getAppPassword();
+  const cookieName = getAuthCookieName();
 
   if (!appPassword) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
   const cookieValue = request.cookies.get(cookieName)?.value;
-  const expectedValue = await hashValue(`inventorybox:${appPassword}`);
 
-  if (cookieValue !== expectedValue) {
+  if (!(await isValidSessionToken(cookieValue))) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
@@ -53,6 +50,8 @@ export const config = {
     "/notes/:path*",
     "/expenses/:path*",
     "/bills/:path*",
+    "/running/:path*",
+    "/workouts/:path*",
     "/settings/:path*",
   ],
 };
