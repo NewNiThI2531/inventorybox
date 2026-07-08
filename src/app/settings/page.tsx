@@ -20,7 +20,7 @@ export default function SettingsPage() {
           <div className="app-soft-panel rounded-xl p-4">
             <p className="font-semibold">Storage</p>
             <p className="mt-1 text-sm text-slate-500">
-              Google Sheet and Drive connection will be added later.
+              Supabase stores text data. Cloudinary stores item images.
             </p>
           </div>
         </div>

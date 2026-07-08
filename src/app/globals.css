@@ -2,22 +2,22 @@
 
 :root {
   color-scheme: light;
-  --app-bg: #e8f1f6;
-  --app-bg-soft: #eef5f9;
-  --app-surface: #f8fbfd;
-  --app-surface-soft: #edf5fa;
-  --app-surface-muted: #e3f0f7;
+  --app-bg: #eef4f7;
+  --app-bg-soft: #f3f7f9;
+  --app-surface: #fbfcfd;
+  --app-surface-soft: #f1f6f8;
+  --app-surface-muted: #e8f0f4;
   --app-text: #071225;
   --app-muted: #5f7084;
   --app-primary: #0c2c5b;
   --app-primary-soft: #143b70;
-  --app-secondary: #3381b1;
-  --app-accent: #f18846;
-  --app-gold: #f3bc3c;
-  --app-border: #c8d8e4;
-  --app-border-strong: #aebfcd;
-  --app-shadow: 0 14px 36px rgba(12, 44, 91, 0.1);
-  --app-shadow-strong: 0 18px 44px rgba(12, 44, 91, 0.16);
+  --app-secondary: #4f8faf;
+  --app-accent: #d98a5f;
+  --app-gold: #d9ad4a;
+  --app-border: #d3dee6;
+  --app-border-strong: #b8c7d2;
+  --app-shadow: 0 12px 30px rgba(12, 44, 91, 0.08);
+  --app-shadow-strong: 0 16px 38px rgba(12, 44, 91, 0.13);
 }
 
 [data-theme="dark"] {
@@ -53,10 +53,19 @@ body {
   min-height: 100%;
   margin: 0;
   background:
-    radial-gradient(circle at top left, rgba(51, 129, 177, 0.14), transparent 32rem),
-    radial-gradient(circle at bottom right, rgba(243, 188, 60, 0.12), transparent 28rem),
+    radial-gradient(circle at top left, rgba(79, 143, 175, 0.1), transparent 32rem),
+    radial-gradient(circle at bottom right, rgba(217, 173, 74, 0.08), transparent 28rem),
     var(--app-bg);
   color: var(--app-text);
+}
+
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 a {
@@ -68,8 +77,8 @@ a {
   .app-page {
     min-height: 100svh;
     background:
-      radial-gradient(circle at top left, rgba(51, 129, 177, 0.14), transparent 32rem),
-      radial-gradient(circle at bottom right, rgba(241, 136, 70, 0.1), transparent 30rem),
+      radial-gradient(circle at top left, rgba(79, 143, 175, 0.1), transparent 32rem),
+      radial-gradient(circle at bottom right, rgba(217, 173, 74, 0.08), transparent 30rem),
       var(--app-bg);
     color: var(--app-text);
   }
@@ -99,7 +108,7 @@ a {
   .app-panel {
     border: 1px solid var(--app-border);
     background:
-      linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(232, 243, 250, 0.5)),
+      linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(241, 246, 248, 0.62)),
       var(--app-surface);
     box-shadow: var(--app-shadow);
   }
@@ -107,7 +116,7 @@ a {
   .app-page-header {
     border: 1px solid var(--app-border);
     background:
-      linear-gradient(135deg, rgba(216, 236, 246, 0.82), rgba(255, 247, 223, 0.48)),
+      linear-gradient(135deg, rgba(225, 238, 244, 0.78), rgba(248, 241, 222, 0.42)),
       var(--app-surface);
     box-shadow: var(--app-shadow);
   }
@@ -115,9 +124,9 @@ a {
   .app-soft-panel {
     border: 1px solid var(--app-border);
     background:
-      linear-gradient(145deg, rgba(51, 129, 177, 0.08), rgba(243, 188, 60, 0.08)),
+      linear-gradient(145deg, rgba(79, 143, 175, 0.06), rgba(217, 173, 74, 0.06)),
       var(--app-surface-soft);
-    box-shadow: 0 8px 22px rgba(12, 44, 91, 0.07);
+    box-shadow: 0 8px 20px rgba(12, 44, 91, 0.06);
   }
 
   [data-theme="dark"] .app-panel {
@@ -168,7 +177,7 @@ a {
   .app-primary-action {
     background: #0c2c5b;
     color: #ffffff !important;
-    box-shadow: 0 12px 26px rgba(12, 44, 91, 0.22);
+    box-shadow: 0 10px 22px rgba(12, 44, 91, 0.18);
   }
 
   .app-primary-action:hover {
@@ -187,62 +196,71 @@ a {
   }
 
   .app-status-pill {
-    border: 1px solid #b8d8ea;
-    background: linear-gradient(135deg, #e8f3f8, #d9ecf6);
+    border: 1px solid #c9dde8;
+    background: linear-gradient(135deg, #eef6f9, #e4f0f5);
     color: #0c2c5b;
-    box-shadow: 0 8px 18px rgba(51, 129, 177, 0.1);
+    box-shadow: 0 8px 16px rgba(51, 129, 177, 0.08);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 
   .tone-card-blue {
-    border-color: #b8d8ea !important;
+    border-color: #c6dce7 !important;
     background:
-      radial-gradient(circle at top right, rgba(51, 129, 177, 0.18), transparent 9rem),
-      linear-gradient(145deg, #e8f3f8 0%, #d8ecf6 100%) !important;
+      radial-gradient(circle at top right, rgba(79, 143, 175, 0.12), transparent 9rem),
+      linear-gradient(145deg, #eef7fa 0%, #e2eff5 100%) !important;
   }
 
   .tone-card-gold {
-    border-color: #edd99b !important;
+    border-color: #e6d3a0 !important;
     background:
-      radial-gradient(circle at top right, rgba(243, 188, 60, 0.24), transparent 9rem),
-      linear-gradient(145deg, #fff7df 0%, #fbe6a7 100%) !important;
+      radial-gradient(circle at top right, rgba(217, 173, 74, 0.15), transparent 9rem),
+      linear-gradient(145deg, #fff9ea 0%, #f4e7bd 100%) !important;
   }
 
   .tone-card-orange {
-    border-color: #f0b28f !important;
+    border-color: #e6bea8 !important;
     background:
-      radial-gradient(circle at top right, rgba(241, 136, 70, 0.22), transparent 9rem),
-      linear-gradient(145deg, #fff0e7 0%, #f8d0ba 100%) !important;
+      radial-gradient(circle at top right, rgba(217, 138, 95, 0.14), transparent 9rem),
+      linear-gradient(145deg, #fff4ee 0%, #efd3c4 100%) !important;
   }
 
   .tone-card-charcoal {
-    border-color: #b7c4cf !important;
+    border-color: #c6d0d8 !important;
     background:
-      radial-gradient(circle at top right, rgba(55, 71, 86, 0.14), transparent 9rem),
-      linear-gradient(145deg, #edf2f6 0%, #d9e2ea 100%) !important;
+      radial-gradient(circle at top right, rgba(55, 71, 86, 0.09), transparent 9rem),
+      linear-gradient(145deg, #f2f5f7 0%, #e3e9ee 100%) !important;
   }
 
   .tone-icon-blue {
-    background: #d8ecf6 !important;
+    background: #e2f0f5 !important;
     color: #0c2c5b !important;
-    box-shadow: inset 0 0 0 1px rgba(51, 129, 177, 0.24);
+    box-shadow: inset 0 0 0 1px rgba(79, 143, 175, 0.2);
   }
 
   .tone-icon-gold {
-    background: #fbe6a7 !important;
+    background: #f5e6b9 !important;
     color: #0c2c5b !important;
-    box-shadow: inset 0 0 0 1px rgba(243, 188, 60, 0.34);
+    box-shadow: inset 0 0 0 1px rgba(217, 173, 74, 0.26);
   }
 
   .tone-icon-orange {
-    background: #f8d0ba !important;
+    background: #efd3c4 !important;
     color: #0c2c5b !important;
-    box-shadow: inset 0 0 0 1px rgba(241, 136, 70, 0.34);
+    box-shadow: inset 0 0 0 1px rgba(217, 138, 95, 0.26);
   }
 
   .tone-icon-charcoal {
-    background: #d9e2ea !important;
+    background: #e3e9ee !important;
     color: #0c2c5b !important;
-    box-shadow: inset 0 0 0 1px rgba(55, 71, 86, 0.26);
+    box-shadow: inset 0 0 0 1px rgba(55, 71, 86, 0.2);
   }
 
   [data-theme="dark"] .tone-card-blue,

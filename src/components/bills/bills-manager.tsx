@@ -1,6 +1,11 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import {
+  createRecord,
+  fetchRecords,
+  updateRecord,
+} from "../../lib/client/api";
 import type { MonthlyBill } from "../../types/bill";
 
 const billCategories = ["Utilities", "Subscription", "Phone", "Insurance", "Other"];
@@ -30,6 +35,24 @@ const initialFormState: BillFormState = {
 export function BillsManager({ initialBills }: BillsManagerProps) {
   const [bills, setBills] = useState(initialBills);
   const [form, setForm] = useState(initialFormState);
+  const [isSaving, setIsSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    fetchRecords<MonthlyBill>("/api/bills")
+      .then((response) => {
+        if (isMounted) {
+          setBills(response.data);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const summary = useMemo(() => {
     const unpaidBills = bills.filter((bill) => bill.status === "unpaid");
@@ -56,42 +79,70 @@ export function BillsManager({ initialBills }: BillsManagerProps) {
     }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setIsSaving(true);
+    setErrorMessage("");
 
-    const now = new Date().toISOString();
-    const newBill: MonthlyBill = {
-      id: `bill-${Date.now()}`,
-      name: form.name.trim(),
-      amount: Number(form.amount) || 0,
-      dueDate: form.dueDate,
-      category: form.category,
-      status: form.status,
-      note: form.note.trim() || undefined,
-      created_at: now,
-      updated_at: now,
+    try {
+      const now = new Date().toISOString();
+      const newBill: MonthlyBill = {
+        id: `bill-${Date.now()}`,
+        name: form.name.trim(),
+        amount: Number(form.amount) || 0,
+        dueDate: form.dueDate,
+        category: form.category,
+        status: form.status,
+        note: form.note.trim() || undefined,
+        created_at: now,
+        updated_at: now,
+      };
+
+      const created = await createRecord<MonthlyBill>("/api/bills", newBill);
+
+      setBills((currentBills) =>
+        [...currentBills, created.data].sort((a, b) =>
+          a.dueDate.localeCompare(b.dueDate)
+        )
+      );
+      setForm(initialFormState);
+    } catch {
+      setErrorMessage("บันทึกบิลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function toggleBillStatus(id: string) {
+    const currentBill = bills.find((bill) => bill.id === id);
+
+    if (!currentBill) {
+      return;
+    }
+
+    const updatedBill: MonthlyBill = {
+      ...currentBill,
+      status: currentBill.status === "paid" ? "unpaid" : "paid",
+      updated_at: new Date().toISOString(),
     };
 
     setBills((currentBills) =>
-      [...currentBills, newBill].sort((a, b) =>
-        a.dueDate.localeCompare(b.dueDate)
-      )
-    );
-    setForm(initialFormState);
-  }
-
-  function toggleBillStatus(id: string) {
-    setBills((currentBills) =>
       currentBills.map((bill) =>
-        bill.id === id
-          ? {
-              ...bill,
-              status: bill.status === "paid" ? "unpaid" : "paid",
-              updated_at: new Date().toISOString(),
-            }
-          : bill
+        bill.id === id ? updatedBill : bill
       )
     );
+
+    try {
+      const response = await updateRecord<MonthlyBill>("/api/bills", updatedBill);
+
+      setBills((currentBills) =>
+        currentBills.map((bill) => (bill.id === id ? response.data : bill))
+      );
+    } catch {
+      setBills((currentBills) =>
+        currentBills.map((bill) => (bill.id === id ? currentBill : bill))
+      );
+    }
   }
 
   return (
@@ -99,10 +150,16 @@ export function BillsManager({ initialBills }: BillsManagerProps) {
       <section className="rounded-xl border border-[#D8E2EA] bg-[#FAFCFE] p-5 shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
         <h2 className="text-lg font-bold text-slate-950">Add monthly bill</h2>
         <p className="mt-1 text-sm text-slate-500">
-          เพิ่มรายการบิลแบบ mock ก่อนเชื่อม Google Sheet
+          เพิ่มรายการบิลรายเดือนและบันทึกลงฐานข้อมูลจริง
         </p>
 
         <form onSubmit={handleSubmit} className="mt-5 grid gap-4">
+          {errorMessage ? (
+            <div className="rounded-lg border border-[#F18846]/35 bg-[#FFF0E7] px-3 py-2 text-sm font-semibold text-[#9A3F16]">
+              {errorMessage}
+            </div>
+          ) : null}
+
           <TextField
             id="bill-name"
             label="Bill name"
@@ -194,9 +251,10 @@ export function BillsManager({ initialBills }: BillsManagerProps) {
 
           <button
             type="submit"
-            className="app-primary-action h-11 rounded-lg px-5 text-sm font-bold transition"
+            disabled={isSaving}
+            className="app-primary-action h-11 rounded-lg px-5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Add bill
+            {isSaving ? "Saving..." : "Add bill"}
           </button>
         </form>
       </section>
@@ -218,7 +276,7 @@ export function BillsManager({ initialBills }: BillsManagerProps) {
               Monthly bills
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              กดสถานะเพื่อสลับ paid / unpaid ได้ใน mock state
+              กดสถานะเพื่อสลับ paid / unpaid และบันทึกการเปลี่ยนแปลง
             </p>
           </div>
 

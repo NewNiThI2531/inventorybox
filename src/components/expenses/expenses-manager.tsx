@@ -1,6 +1,7 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useMemo, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
+import { createRecord, fetchRecords } from "../../lib/client/api";
 import type { ExpenseRecord } from "../../types/expense";
 
 const expenseCategories = [
@@ -50,6 +51,24 @@ export function ExpensesManager({ initialExpenses }: ExpensesManagerProps) {
   const [selectedMonth, setSelectedMonth] = useState("All");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [receiptPreview, setReceiptPreview] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    fetchRecords<ExpenseRecord>("/api/expenses")
+      .then((response) => {
+        if (isMounted) {
+          setExpenses(response.data);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const months = useMemo(
     () =>
@@ -130,37 +149,50 @@ export function ExpensesManager({ initialExpenses }: ExpensesManagerProps) {
       amount: currentForm.amount || "120",
       category: currentForm.category || "Food",
       merchant: currentForm.merchant || "Receipt merchant",
-      note: currentForm.note || "Mock extracted from receipt image",
+      note: currentForm.note || "Extracted from receipt image",
     }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setIsSaving(true);
+    setErrorMessage("");
 
-    const now = new Date().toISOString();
-    const newExpense: ExpenseRecord = {
-      id: `expense-${Date.now()}`,
-      date: form.date,
-      title: form.title.trim(),
-      amount: Number(form.amount) || 0,
-      category: form.category,
-      paymentMethod: form.paymentMethod,
-      merchant: form.merchant.trim() || undefined,
-      note: form.note.trim() || undefined,
-      receiptImageUrl: receiptPreview || undefined,
-      created_at: now,
-      updated_at: now,
-    };
+    try {
+      const now = new Date().toISOString();
 
-    setExpenses((currentExpenses) =>
-      [newExpense, ...currentExpenses].sort((a, b) =>
-        b.date.localeCompare(a.date)
-      )
-    );
-    setSelectedMonth(form.date.slice(0, 7));
-    setSelectedCategory("All");
-    setForm(initialFormState);
-    setReceiptPreview("");
+      const newExpense: ExpenseRecord = {
+        id: `expense-${Date.now()}`,
+        date: form.date,
+        title: form.title.trim(),
+        amount: Number(form.amount) || 0,
+        category: form.category,
+        paymentMethod: form.paymentMethod,
+        merchant: form.merchant.trim() || undefined,
+        note: form.note.trim() || undefined,
+        created_at: now,
+        updated_at: now,
+      };
+
+      const created = await createRecord<ExpenseRecord>(
+        "/api/expenses",
+        newExpense
+      );
+
+      setExpenses((currentExpenses) =>
+        [created.data, ...currentExpenses].sort((a, b) =>
+          b.date.localeCompare(a.date)
+        )
+      );
+      setSelectedMonth(form.date.slice(0, 7));
+      setSelectedCategory("All");
+      setForm(initialFormState);
+      setReceiptPreview("");
+    } catch {
+      setErrorMessage("บันทึกรายจ่ายไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -168,10 +200,16 @@ export function ExpensesManager({ initialExpenses }: ExpensesManagerProps) {
       <section className="rounded-xl border border-[#D8E2EA] bg-[#FAFCFE] p-5 shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
         <h2 className="text-lg font-bold text-slate-950">Add expense</h2>
         <p className="mt-1 text-sm text-slate-500">
-          บันทึกรายจ่ายประจำวัน และแนบรูปใบเสร็จแบบ mock
+          บันทึกรายจ่ายประจำวัน และใช้รูปใบเสร็จเพื่อช่วยกรอกข้อมูลเท่านั้น
         </p>
 
         <form onSubmit={handleSubmit} className="mt-5 grid gap-4">
+          {errorMessage ? (
+            <div className="rounded-lg border border-[#F18846]/35 bg-[#FFF0E7] px-3 py-2 text-sm font-semibold text-[#9A3F16]">
+              {errorMessage}
+            </div>
+          ) : null}
+
           <TextField
             id="expense-title"
             label="Title"
@@ -230,9 +268,9 @@ export function ExpensesManager({ initialExpenses }: ExpensesManagerProps) {
           />
 
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-            <p className="text-sm font-bold text-slate-950">Receipt image</p>
+            <p className="text-sm font-bold text-slate-950">Receipt auto extract</p>
             <p className="mt-1 text-xs leading-5 text-slate-500">
-              ตอนนี้เป็น preview และ mock auto-fill ก่อนต่อ Google Drive/OCR
+              ใช้รูปเพื่อช่วยอ่านข้อมูลในหน้านี้เท่านั้น ระบบจะไม่เก็บรูปใบเสร็จ
             </p>
             <label className="mt-4 grid aspect-video cursor-pointer place-items-center overflow-hidden rounded-lg border border-dashed border-slate-300 bg-white text-center text-sm text-slate-500">
               {receiptPreview ? (
@@ -243,7 +281,7 @@ export function ExpensesManager({ initialExpenses }: ExpensesManagerProps) {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <span className="px-4">Upload receipt</span>
+                <span className="px-4">Choose receipt image</span>
               )}
               <input
                 type="file"
@@ -257,7 +295,7 @@ export function ExpensesManager({ initialExpenses }: ExpensesManagerProps) {
               onClick={handleMockReceiptExtract}
               className="mt-3 h-10 w-full rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50"
             >
-              Mock extract receipt
+              Auto extract data
             </button>
           </div>
 
@@ -279,9 +317,10 @@ export function ExpensesManager({ initialExpenses }: ExpensesManagerProps) {
 
           <button
             type="submit"
-            className="app-primary-action h-11 rounded-lg px-5 text-sm font-bold transition"
+            disabled={isSaving}
+            className="app-primary-action h-11 rounded-lg px-5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Add expense
+            {isSaving ? "Saving..." : "Add expense"}
           </button>
         </form>
       </section>

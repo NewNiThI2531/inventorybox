@@ -1,7 +1,6 @@
 import { BackToDashboardLink } from "../../components/layout/back-to-dashboard-link";
 import { BillsManager } from "../../components/bills/bills-manager";
 import { ThemeToggle } from "../../components/layout/theme-toggle";
-import { mockBills } from "../../data/mock-bills";
 
 export default function BillsPage() {
   return (
@@ -19,12 +18,12 @@ export default function BillsPage() {
           <div className="flex flex-wrap items-center gap-2">
             <ThemeToggle />
             <div className="app-status-pill rounded-xl px-4 py-3 text-sm font-semibold">
-              Mock mode
+              Production
             </div>
           </div>
         </header>
 
-        <BillsManager initialBills={mockBills} />
+        <BillsManager initialBills={[]} />
       </div>
     </main>
   );

@@ -9,8 +9,6 @@ export type RunningRecord = {
   zone?: "zone1" | "zone2" | "zone3" | "zone4" | "zone5";
   route?: string;
   note?: string;
-  imageUrl?: string;
-  imageFileId?: string;
   created_at?: string;
   updated_at?: string;
 };

@@ -1,7 +1,6 @@
 import { BackToDashboardLink } from "../../components/layout/back-to-dashboard-link";
 import { RunningManager } from "../../components/running/running-manager";
 import { ThemeToggle } from "../../components/layout/theme-toggle";
-import { mockRunningRecords } from "../../data/mock-running";
 
 export default function RunningPage() {
   return (
@@ -21,12 +20,12 @@ export default function RunningPage() {
           <div className="flex flex-wrap items-center gap-2">
             <ThemeToggle />
             <div className="app-status-pill rounded-xl px-4 py-3 text-sm font-semibold">
-              Mock mode
+              Production
             </div>
           </div>
         </header>
 
-        <RunningManager initialRecords={mockRunningRecords} />
+        <RunningManager initialRecords={[]} />
       </div>
     </main>
   );

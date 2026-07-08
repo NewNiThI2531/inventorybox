@@ -10,7 +10,7 @@ export const dictionaries = {
       backToDashboard: "กลับไป Dashboard",
       backToHome: "กลับหน้าแรก",
       language: "ภาษา",
-      mockMode: "Mock mode",
+      mockMode: "โหมดข้อมูลจริง",
       settings: "ตั้งค่า",
       logout: "ออกจากระบบ",
       loggingOut: "กำลังออกจากระบบ...",
@@ -37,14 +37,14 @@ export const dictionaries = {
       missingPassword: "ยังไม่ได้ตั้งค่า APP_PASSWORD",
       previewTitle: "จัดการของใช้ โน้ต รายจ่าย และบิลรายเดือนในที่เดียว",
       previewDescription:
-        "หน้า dashboard ส่วนตัวสำหรับเปิดใช้งานออนไลน์จากที่ไหนก็ได้ พร้อมพื้นที่เตรียมเชื่อม Google Sheet และ Drive ในขั้นต่อไป",
+        "หน้า dashboard ส่วนตัวสำหรับเปิดใช้งานออนไลน์จากที่ไหนก็ได้ พร้อม Supabase และ Cloudinary สำหรับข้อมูลใช้งานจริง",
     },
     dashboard: {
       today: "วันนี้ใน InventoryBox",
       title: "ภาพรวมของใช้ โน้ต รายจ่าย และบิลของคุณ",
       description:
-        "ตอนนี้ใช้ mock data ก่อน เพื่อจัดหน้าและ flow ให้ครบ แล้วค่อยเชื่อม Google Sheet / Drive ในขั้นถัดไป",
-      addItem: "เพิ่มของใช้",
+        "ข้อมูลในหน้านี้อ่านจากฐานข้อมูลจริง และพร้อมใช้งานออนไลน์หลัง deploy",
+      addItem: "โหมดซื้อของ",
       quickAccess: "ทางลัด",
       quickAccessDescription: "ไปยังหมวดที่ใช้บ่อย",
       todayFocus: "โฟกัสวันนี้",
@@ -53,14 +53,11 @@ export const dictionaries = {
       monthlySpend: "รายจ่ายเดือนนี้",
       recentItems: "ของใช้ล่าสุด",
       upcomingBills: "บิลที่ใกล้ถึงกำหนด",
-      nextStep: "ขั้นต่อไป",
-      nextStepDescription:
-        "หลังจาก dashboard นี้พร้อมแล้ว ขั้นต่อไปคือทำหน้า Items ให้เพิ่มและแสดงรายการจาก mock data ก่อน",
       summary: {
-        itemsDetail: "ของใกล้หมด 5 รายการ",
-        notesDetail: "อัปเดต 2 รายการในสัปดาห์นี้",
+        itemsDetail: "รายการของใช้ทั้งหมด",
+        notesDetail: "โน้ตและงานทั้งหมด",
         expensesDetail: "บาทในเดือนนี้",
-        billsDetail: "ยังไม่จ่าย 2 รายการ",
+        billsDetail: "รายการที่ยังไม่จ่าย",
       },
       links: {
         items: "ของใช้ส่วนตัว",
@@ -78,7 +75,7 @@ export const dictionaries = {
       eyebrow: "Personal Dashboard",
       title: "จัดการของใช้ โน้ต บิล ผลวิ่ง และข้อมูลส่วนตัวในที่เดียว",
       description:
-        "InventoryBox คือเว็บส่วนตัวสำหรับบันทึกข้อมูลในชีวิตประจำวัน พร้อม Dashboard Preview ก่อนเข้าสู่ระบบ และพื้นที่เตรียมเชื่อม Google Sheet / Drive ภายหลัง",
+        "InventoryBox คือเว็บส่วนตัวสำหรับบันทึกข้อมูลในชีวิตประจำวัน พร้อม Dashboard Preview ก่อนเข้าสู่ระบบ และระบบฐานข้อมูลสำหรับใช้งานจริง",
       loginCta: "เข้าสู่ Dashboard",
       previewCta: "ดูตัวอย่าง",
       demoEyebrow: "Demo Preview",
@@ -116,7 +113,7 @@ export const dictionaries = {
       backToDashboard: "Back to dashboard",
       backToHome: "Back to home",
       language: "Language",
-      mockMode: "Mock mode",
+      mockMode: "Production mode",
       settings: "Settings",
       logout: "Logout",
       loggingOut: "Logging out...",
@@ -143,14 +140,14 @@ export const dictionaries = {
       missingPassword: "APP_PASSWORD is not configured",
       previewTitle: "Manage items, notes, expenses, and monthly bills in one place",
       previewDescription:
-        "A private dashboard you can open online from anywhere, with space prepared for Google Sheet and Drive integration.",
+        "A private dashboard you can open online from anywhere, backed by Supabase and Cloudinary for production use.",
     },
     dashboard: {
       today: "Today in InventoryBox",
       title: "Overview of your items, notes, expenses, and bills",
       description:
-        "The app is using mock data for now so the layout and flow can be completed before connecting Google Sheet and Drive.",
-      addItem: "Add item",
+        "This page reads from the production database and is ready for online deployment.",
+      addItem: "Shop Mode",
       quickAccess: "Quick access",
       quickAccessDescription: "Open the sections you use most",
       todayFocus: "Today focus",
@@ -159,14 +156,11 @@ export const dictionaries = {
       monthlySpend: "Monthly spend",
       recentItems: "Recent items",
       upcomingBills: "Upcoming bills",
-      nextStep: "Next step",
-      nextStepDescription:
-        "After the dashboard is ready, the next step is building the Items page with add and list features using mock data.",
       summary: {
-        itemsDetail: "5 items running low",
-        notesDetail: "2 updated this week",
+        itemsDetail: "Total saved items",
+        notesDetail: "Total notes and tasks",
         expensesDetail: "THB this month",
-        billsDetail: "2 unpaid",
+        billsDetail: "Unpaid records",
       },
       links: {
         items: "Personal items",
@@ -184,7 +178,7 @@ export const dictionaries = {
       eyebrow: "Personal Dashboard",
       title: "Manage items, notes, bills, running records, and personal data in one place",
       description:
-        "InventoryBox is a private daily-use dashboard with a public preview before login and space prepared for Google Sheet / Drive integration later.",
+        "InventoryBox is a private daily-use dashboard with a public preview before login and production-ready data storage.",
       loginCta: "Login to Dashboard",
       previewCta: "View Preview",
       demoEyebrow: "Demo Preview",

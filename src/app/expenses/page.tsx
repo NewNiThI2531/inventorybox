@@ -1,7 +1,6 @@
 import { BackToDashboardLink } from "../../components/layout/back-to-dashboard-link";
 import { ExpensesManager } from "../../components/expenses/expenses-manager";
 import { ThemeToggle } from "../../components/layout/theme-toggle";
-import { mockExpenses } from "../../data/mock-expenses";
 
 export default function ExpensesPage() {
   return (
@@ -21,12 +20,12 @@ export default function ExpensesPage() {
           <div className="flex flex-wrap items-center gap-2">
             <ThemeToggle />
             <div className="app-status-pill rounded-xl px-4 py-3 text-sm font-semibold">
-              Mock mode
+              Production
             </div>
           </div>
         </header>
 
-        <ExpensesManager initialExpenses={mockExpenses} />
+        <ExpensesManager initialExpenses={[]} />
       </div>
     </main>
   );

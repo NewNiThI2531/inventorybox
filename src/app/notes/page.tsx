@@ -1,7 +1,6 @@
 import { BackToDashboardLink } from "../../components/layout/back-to-dashboard-link";
 import { NotesManager } from "../../components/notes/notes-manager";
 import { ThemeToggle } from "../../components/layout/theme-toggle";
-import { mockNotes } from "../../data/mock-notes";
 
 export default function NotesPage() {
   return (
@@ -19,12 +18,12 @@ export default function NotesPage() {
           <div className="flex flex-wrap items-center gap-2">
             <ThemeToggle />
             <div className="app-status-pill rounded-xl px-4 py-3 text-sm font-semibold">
-              Mock mode
+              Production
             </div>
           </div>
         </header>
 
-        <NotesManager initialNotes={mockNotes} />
+        <NotesManager initialNotes={[]} />
       </div>
     </main>
   );

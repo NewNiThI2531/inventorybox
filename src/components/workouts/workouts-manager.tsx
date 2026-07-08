@@ -1,6 +1,11 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import {
+  createRecord,
+  fetchRecords,
+  updateRecord,
+} from "../../lib/client/api";
 import type { WorkoutRecord } from "../../types/workout";
 
 const workoutTypes: WorkoutRecord["workoutType"][] = [
@@ -28,7 +33,7 @@ const initialFormState: WorkoutFormState = {
   title: "",
   date: "",
   workoutType: "strength",
-  durationMinutes: "30",
+  durationMinutes: "",
   status: "planned",
   note: "",
 };
@@ -36,6 +41,24 @@ const initialFormState: WorkoutFormState = {
 export function WorkoutsManager({ initialWorkouts }: WorkoutsManagerProps) {
   const [workouts, setWorkouts] = useState(initialWorkouts);
   const [form, setForm] = useState(initialFormState);
+  const [isSaving, setIsSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    fetchRecords<WorkoutRecord>("/api/workouts")
+      .then((response) => {
+        if (isMounted) {
+          setWorkouts(response.data);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const summary = useMemo(() => {
     const planned = workouts.filter((workout) => workout.status === "planned");
@@ -66,37 +89,81 @@ export function WorkoutsManager({ initialWorkouts }: WorkoutsManagerProps) {
     }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setIsSaving(true);
+    setErrorMessage("");
 
-    const now = new Date().toISOString();
-    const newWorkout: WorkoutRecord = {
-      id: `workout-${Date.now()}`,
-      title: form.title.trim(),
-      date: form.date,
-      dayOfWeek: getDayLabel(form.date),
-      workoutType: form.workoutType,
-      durationMinutes: Number(form.durationMinutes) || 0,
-      status: form.status,
-      note: form.note.trim() || undefined,
-      created_at: now,
-      updated_at: now,
+    try {
+      const now = new Date().toISOString();
+      const newWorkout: WorkoutRecord = {
+        id: `workout-${Date.now()}`,
+        title: form.title.trim(),
+        date: form.date,
+        dayOfWeek: getDayLabel(form.date),
+        workoutType: form.workoutType,
+        durationMinutes: Number(form.durationMinutes) || 0,
+        status: form.status,
+        note: form.note.trim() || undefined,
+        created_at: now,
+        updated_at: now,
+      };
+
+      const created = await createRecord<WorkoutRecord>(
+        "/api/workouts",
+        newWorkout
+      );
+
+      setWorkouts((currentWorkouts) =>
+        [...currentWorkouts, created.data].sort((a, b) =>
+          a.date.localeCompare(b.date)
+        )
+      );
+      setForm(initialFormState);
+    } catch {
+      setErrorMessage("บันทึกตารางออกกำลังกายไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function setWorkoutStatus(id: string, status: WorkoutRecord["status"]) {
+    const currentWorkout = workouts.find((workout) => workout.id === id);
+
+    if (!currentWorkout) {
+      return;
+    }
+
+    const updatedWorkout: WorkoutRecord = {
+      ...currentWorkout,
+      status,
+      updated_at: new Date().toISOString(),
     };
 
     setWorkouts((currentWorkouts) =>
-      [...currentWorkouts, newWorkout].sort((a, b) => a.date.localeCompare(b.date))
-    );
-    setForm(initialFormState);
-  }
-
-  function setWorkoutStatus(id: string, status: WorkoutRecord["status"]) {
-    setWorkouts((currentWorkouts) =>
       currentWorkouts.map((workout) =>
-        workout.id === id
-          ? { ...workout, status, updated_at: new Date().toISOString() }
-          : workout
+        workout.id === id ? updatedWorkout : workout
       )
     );
+
+    try {
+      const response = await updateRecord<WorkoutRecord>(
+        "/api/workouts",
+        updatedWorkout
+      );
+
+      setWorkouts((currentWorkouts) =>
+        currentWorkouts.map((workout) =>
+          workout.id === id ? response.data : workout
+        )
+      );
+    } catch {
+      setWorkouts((currentWorkouts) =>
+        currentWorkouts.map((workout) =>
+          workout.id === id ? currentWorkout : workout
+        )
+      );
+    }
   }
 
   return (
@@ -104,10 +171,16 @@ export function WorkoutsManager({ initialWorkouts }: WorkoutsManagerProps) {
       <section className="rounded-xl border border-[#D8E2EA] bg-[#FAFCFE] p-5 shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
         <h2 className="text-lg font-bold text-slate-950">Add workout</h2>
         <p className="mt-1 text-sm text-slate-500">
-          วางแผนตารางออกกำลังกายรายสัปดาห์แบบ mock ก่อน
+          วางแผนตารางออกกำลังกายรายสัปดาห์และบันทึกสถานะการทำจริง
         </p>
 
         <form onSubmit={handleSubmit} className="mt-5 grid gap-4">
+          {errorMessage ? (
+            <div className="rounded-lg border border-[#F18846]/35 bg-[#FFF0E7] px-3 py-2 text-sm font-semibold text-[#9A3F16]">
+              {errorMessage}
+            </div>
+          ) : null}
+
           <TextField
             id="workout-title"
             label="Title"
@@ -132,6 +205,7 @@ export function WorkoutsManager({ initialWorkouts }: WorkoutsManagerProps) {
               type="number"
               min="0"
               value={form.durationMinutes}
+              placeholder="เช่น 30"
               onChange={(value) => updateForm("durationMinutes", value)}
               required
             />
@@ -176,9 +250,10 @@ export function WorkoutsManager({ initialWorkouts }: WorkoutsManagerProps) {
 
           <button
             type="submit"
-            className="app-primary-action h-11 rounded-lg px-5 text-sm font-bold transition"
+            disabled={isSaving}
+            className="app-primary-action h-11 rounded-lg px-5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Add workout
+            {isSaving ? "Saving..." : "Add workout"}
           </button>
         </form>
       </section>

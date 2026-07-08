@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { mockItems } from "../../data/mock-items";
+import { useEffect, useMemo, useState } from "react";
+import { fetchRecords } from "../../lib/client/api";
 import { ThemeToggle } from "../layout/theme-toggle";
 import type { PersonalItem } from "../../types/item";
 import { ShoppingList } from "./items-manager";
@@ -10,16 +10,32 @@ import { ShoppingList } from "./items-manager";
 const ITEMS_STORAGE_KEY = "inventorybox_items";
 
 export function ShoppingListPage() {
-  const [items] = useState<PersonalItem[]>(() => {
+  const [items, setItems] = useState<PersonalItem[]>(() => {
     if (typeof window === "undefined") {
-      return mockItems;
+      return [];
     }
 
     const storedItems = window.localStorage.getItem(ITEMS_STORAGE_KEY);
 
-    return storedItems ? (JSON.parse(storedItems) as PersonalItem[]) : mockItems;
+    return storedItems ? (JSON.parse(storedItems) as PersonalItem[]) : [];
   });
   const [selectedCategory, setSelectedCategory] = useState("All");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    fetchRecords<PersonalItem>("/api/items")
+      .then((response) => {
+        if (isMounted) {
+          setItems(response.data);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const visibleItems = useMemo(() => {
     if (selectedCategory === "All") {

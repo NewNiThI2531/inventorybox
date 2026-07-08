@@ -2,14 +2,11 @@ import Link from "next/link";
 import {
   CalendarClock,
   Dumbbell,
-  FileText,
   NotebookPen,
   Package,
-  Plus,
   Receipt,
   Settings,
-  Sparkles,
-  Target,
+  ShoppingCart,
   TrendingUp,
   Wallet,
 } from "lucide-react";
@@ -17,54 +14,87 @@ import { LogoutButton } from "../../components/dashboard/logout-button";
 import { LanguageToggle } from "../../components/layout/language-toggle";
 import { ThemeToggle } from "../../components/layout/theme-toggle";
 import { getServerDictionary } from "../../i18n/server";
+import {
+  billMapper,
+  expenseMapper,
+  itemMapper,
+  noteMapper,
+} from "../../lib/supabase/mappers";
+import { listSupabaseRecords } from "../../lib/supabase/records";
+import type { MonthlyBill } from "../../types/bill";
+import type { ExpenseRecord } from "../../types/expense";
+import type { PersonalItem } from "../../types/item";
+import type { NoteRecord } from "../../types/note";
 
-const recentItems = [
-  ["Facial cleanser", "Skincare", "เหลือ 1 ขวด"],
-  ["Laundry detergent", "Home", "เหลือ 2 ถุง"],
-  ["Notebook", "Work", "พร้อมใช้"],
-];
+export const dynamic = "force-dynamic";
 
-const upcomingBills = [
-  ["Internet", "1,099 THB", "Due 05 Jul"],
-  ["Electricity", "820 THB", "Due 12 Jul"],
-  ["iCloud", "35 THB", "Due 18 Jul"],
-];
+function formatCurrency(amount: number) {
+  return new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+function formatDueDate(date: string) {
+  if (!date) {
+    return "-";
+  }
+
+  return new Intl.DateTimeFormat("en", {
+    month: "short",
+    day: "2-digit",
+  }).format(new Date(`${date}T00:00:00`));
+}
 
 export default async function DashboardPage() {
   const { locale, t } = await getServerDictionary();
+  const [items, notes, expenses, bills] = await Promise.all([
+    listSupabaseRecords<PersonalItem>("items", itemMapper),
+    listSupabaseRecords<NoteRecord>("notes", noteMapper),
+    listSupabaseRecords<ExpenseRecord>("expenses", expenseMapper),
+    listSupabaseRecords<MonthlyBill>("bills", billMapper),
+  ]);
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const expensesThisMonth = expenses
+    .filter((expense) => expense.date.startsWith(currentMonth))
+    .reduce((sum, expense) => sum + expense.amount, 0);
+  const unpaidBills = bills.filter((bill) => bill.status === "unpaid");
+  const recentItems = items.slice(0, 3);
+  const upcomingBills = [...unpaidBills]
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+    .slice(0, 3);
   const summaryCards = [
     {
       label: "Items",
-      value: "24",
+      value: String(items.length),
       detail: t.dashboard.summary.itemsDetail,
-      accent: "bg-[#3381B1]",
+      accent: "bg-[#4F8FAF]",
       icon: Package,
       cardTone: "tone-card-blue",
       iconTone: "tone-icon-blue",
     },
     {
       label: "Notes",
-      value: "8",
+      value: String(notes.length),
       detail: t.dashboard.summary.notesDetail,
-      accent: "bg-[#F3BC3C]",
+      accent: "bg-[#D9AD4A]",
       icon: NotebookPen,
       cardTone: "tone-card-gold",
       iconTone: "tone-icon-gold",
     },
     {
       label: "Expenses",
-      value: "3,250",
+      value: formatCurrency(expensesThisMonth),
       detail: t.dashboard.summary.expensesDetail,
-      accent: "bg-[#F18846]",
+      accent: "bg-[#D98A5F]",
       icon: Wallet,
       cardTone: "tone-card-orange",
       iconTone: "tone-icon-orange",
     },
     {
       label: "Bills",
-      value: "4",
+      value: String(unpaidBills.length),
       detail: t.dashboard.summary.billsDetail,
-      accent: "bg-[#374756]",
+      accent: "bg-[#5F7180]",
       icon: CalendarClock,
       cardTone: "tone-card-charcoal",
       iconTone: "tone-icon-charcoal",
@@ -156,76 +186,53 @@ export default async function DashboardPage() {
         </header>
 
         {/* Page heading */}
-        <section className="relative overflow-hidden rounded-2xl border border-[#173E73] bg-[#0C2C5B] px-5 py-6 text-white shadow-[0_18px_40px_rgba(12,44,91,0.18)] sm:px-6 lg:px-8 lg:py-8">
-          <div className="pointer-events-none absolute -right-16 -top-16 size-52 rounded-full bg-[#3381B1]/25 blur-3xl" />
-          <div className="pointer-events-none absolute bottom-0 right-24 size-40 rounded-full bg-[#F3BC3C]/12 blur-2xl" />
-          <div className="relative grid gap-6 lg:grid-cols-[1fr_360px] lg:items-center">
-            <div>
-              <p className="inline-flex items-center gap-2 text-sm font-medium text-[#A8D3E8]">
-                <Sparkles className="size-4" aria-hidden="true" />
-                {t.dashboard.today}
-              </p>
-              <h1 className="mt-3 max-w-3xl text-3xl font-bold leading-tight sm:text-4xl">
-                {t.dashboard.title}
-              </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
-                {t.dashboard.description}
-              </p>
-
-              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  href="/items"
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#F3BC3C] px-5 text-sm font-bold text-[#0C2C5B] shadow-[0_8px_18px_rgba(243,188,60,0.18)] transition hover:-translate-y-0.5 hover:bg-[#F4C85A] sm:w-auto"
-                >
-                  <Plus className="size-4" aria-hidden="true" />
-                  {t.dashboard.addItem}
-                </Link>
-                <Link
-                  href="/expenses"
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/20 px-5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(0,0,0,0.12)] backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/25 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/25 sm:w-auto"
-                >
-                  <Receipt className="size-4" aria-hidden="true" />
-                  Expenses
-                </Link>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-white/15 bg-white/[0.08] p-4 shadow-[0_12px_28px_rgba(0,0,0,0.08)] backdrop-blur">
-              <div className="flex items-center justify-between">
-                <p className="inline-flex items-center gap-2 text-sm font-bold">
-                  <Target className="size-4 text-[#A8D3E8]" aria-hidden="true" />
-                  {t.dashboard.todayFocus}
-                </p>
-                <span className="rounded-full bg-[#F3BC3C]/15 px-2.5 py-1 text-xs font-bold text-[#F3BC3C]">
-                  Live mock
-                </span>
-              </div>
+        <section className="relative overflow-hidden rounded-2xl border border-[#274A73] bg-[#12345F] px-5 py-5 text-white shadow-[0_16px_36px_rgba(12,44,91,0.14)] sm:px-6 lg:px-8">
+          <div className="pointer-events-none absolute -right-16 -top-16 size-52 rounded-full bg-[#4F8FAF]/18 blur-3xl" />
+          <div className="pointer-events-none absolute bottom-0 right-24 size-40 rounded-full bg-[#D9AD4A]/10 blur-2xl" />
+          <div className="relative">
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link
+                href="/items/cart"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#D9AD4A] px-5 text-sm font-bold text-[#0C2C5B] shadow-[0_8px_18px_rgba(217,173,74,0.14)] transition hover:-translate-y-0.5 hover:bg-[#E3BC61] sm:w-auto"
+              >
+                <ShoppingCart className="size-4" aria-hidden="true" />
+                {t.dashboard.addItem}
+              </Link>
+              <Link
+                href="/expenses"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/20 px-5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(0,0,0,0.12)] backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/25 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/25 sm:w-auto"
+              >
+                <Receipt className="size-4" aria-hidden="true" />
+                Expenses
+              </Link>
             </div>
           </div>
         </section>
 
         {/* Summary cards */}
-        <section className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+        <section className="grid grid-cols-2 gap-2.5 sm:gap-3 2xl:grid-cols-4">
           {summaryCards.map((card) => (
             <div
               key={card.label}
-              className={`rounded-2xl border p-5 shadow-[0_14px_32px_rgba(12,44,91,0.1)] transition hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(12,44,91,0.14)] ${card.cardTone}`}
+              className={`rounded-lg border p-2 shadow-[0_8px_18px_rgba(12,44,91,0.07)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(12,44,91,0.12)] sm:rounded-xl sm:p-3.5 lg:p-4 ${card.cardTone}`}
             >
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center justify-between gap-1.5 sm:gap-4">
                 <div
-                  className={`grid size-10 place-items-center rounded-lg shadow-sm ${card.iconTone}`}
+                  className={`grid size-6 place-items-center rounded-md shadow-sm sm:size-8 sm:rounded-lg lg:size-9 ${card.iconTone}`}
                 >
-                  <card.icon className="size-5" aria-hidden="true" />
+                  <card.icon className="size-3 sm:size-4 lg:size-4.5" aria-hidden="true" />
                 </div>
-                <span className={`size-2.5 rounded-full ${card.accent}`} />
+                <span className={`size-1.5 rounded-full sm:size-2.5 ${card.accent}`} />
               </div>
-              <p className="mt-4 text-sm font-medium text-slate-500">
+              <p className="mt-1.5 text-[10px] font-semibold leading-tight text-slate-500 sm:mt-3 sm:text-xs lg:text-sm">
                 {card.label}
               </p>
-              <p className="mt-4 text-3xl font-bold tracking-tight text-slate-950">
+              <p className="mt-0.5 text-lg font-bold tracking-tight text-slate-950 sm:mt-2 sm:text-2xl lg:text-[1.7rem]">
                 {card.value}
               </p>
-              <p className="mt-2 text-sm text-slate-500">{card.detail}</p>
+              <p className="mt-0.5 line-clamp-1 text-[10px] leading-3 text-slate-500 sm:mt-1.5 sm:line-clamp-1 sm:text-xs sm:leading-4 lg:text-sm">
+                {card.detail}
+              </p>
             </div>
           ))}
         </section>
@@ -279,18 +286,26 @@ export default async function DashboardPage() {
               </h2>
 
               <div className="mt-4 divide-y divide-slate-100">
-                {recentItems.map(([name, category, status]) => (
-                  <div
-                    key={name}
-                    className="grid gap-2 py-4 sm:grid-cols-[1fr_140px_140px] sm:items-center"
-                  >
-                    <p className="font-medium text-slate-950">{name}</p>
-                    <p className="text-sm text-slate-500">{category}</p>
-                    <p className="text-sm font-medium text-slate-700">
-                      {status}
-                    </p>
+                {recentItems.length > 0 ? (
+                  recentItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="grid gap-2 py-4 sm:grid-cols-[1fr_140px_140px] sm:items-center"
+                    >
+                      <p className="font-medium text-slate-950">{item.name}</p>
+                      <p className="text-sm text-slate-500">{item.category}</p>
+                      <p className="text-sm font-medium text-slate-700">
+                        {item.status}
+                      </p>
+                    </div>
+                  ))
+                ) : (
+                  <div className="rounded-xl border border-dashed border-[var(--app-border)] bg-[var(--app-surface-soft)] p-4 text-sm text-slate-500">
+                    {locale === "th"
+                      ? "ยังไม่มีข้อมูลของใช้ เพิ่มรายการแรกได้จากหน้า Items"
+                      : "No items yet. Add your first item from the Items page."}
                   </div>
-                ))}
+                )}
               </div>
             </div>
           </section>
@@ -307,35 +322,35 @@ export default async function DashboardPage() {
               </h2>
 
               <div className="mt-4 grid gap-3">
-                {upcomingBills.map(([name, amount, dueDate]) => (
-                  <div
-                    key={name}
-                    className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-soft)] p-4"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="font-semibold text-slate-950">{name}</p>
-                        <p className="mt-1 text-sm text-slate-500">
-                          {dueDate}
+                {upcomingBills.length > 0 ? (
+                  upcomingBills.map((bill) => (
+                    <div
+                      key={bill.id}
+                      className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-soft)] p-4"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="font-semibold text-slate-950">
+                            {bill.name}
+                          </p>
+                          <p className="mt-1 text-sm text-slate-500">
+                            Due {formatDueDate(bill.dueDate)}
+                          </p>
+                        </div>
+                        <p className="text-sm font-bold text-slate-950">
+                          {formatCurrency(bill.amount)} THB
                         </p>
                       </div>
-                      <p className="text-sm font-bold text-slate-950">
-                        {amount}
-                      </p>
                     </div>
+                  ))
+                ) : (
+                  <div className="rounded-xl border border-dashed border-[var(--app-border)] bg-[var(--app-surface-soft)] p-4 text-sm text-slate-500">
+                    {locale === "th"
+                      ? "ยังไม่มีบิลที่ต้องจ่าย"
+                      : "No unpaid bills yet."}
                   </div>
-                ))}
+                )}
               </div>
-            </div>
-
-            <div className="app-panel rounded-2xl p-5">
-              <p className="inline-flex items-center gap-2 text-sm font-bold text-[#0C2C5B]">
-                <FileText className="size-4" aria-hidden="true" />
-                {t.dashboard.nextStep}
-              </p>
-              <p className="mt-2 text-sm leading-6 text-[#374756]">
-                {t.dashboard.nextStepDescription}
-              </p>
             </div>
           </aside>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useMemo, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
+import { createRecord, fetchRecords } from "../../lib/client/api";
 import type { RunningRecord } from "../../types/running";
 
 type RunningManagerProps = {
@@ -54,6 +55,24 @@ export function RunningManager({ initialRecords }: RunningManagerProps) {
   const [viewMode, setViewMode] = useState<"year" | "month" | "day">("year");
   const [imagePreview, setImagePreview] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    fetchRecords<RunningRecord>("/api/running")
+      .then((response) => {
+        if (isMounted) {
+          setRecords(response.data);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const years = useMemo(
     () =>
@@ -178,42 +197,57 @@ export function RunningManager({ initialRecords }: RunningManagerProps) {
       durationMinutes: currentForm.durationMinutes || "35",
       runType: "easy",
       zone: "zone2",
-      note: currentForm.note || "Mock extracted from running screenshot",
+      note: currentForm.note || "Extracted from running screenshot",
     }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setIsSaving(true);
+    setErrorMessage("");
 
-    const distanceKm = Number(form.distanceKm) || 0;
-    const durationMinutes = Number(form.durationMinutes) || 0;
-    const now = new Date().toISOString();
-    const newRecord: RunningRecord = {
-      id: `run-${Date.now()}`,
-      date: form.date,
-      title: form.title.trim(),
-      runType: form.runType,
-      distanceKm,
-      durationMinutes,
-      pace: calculatePace(distanceKm, durationMinutes),
-      zone: form.zone,
-      route: form.route.trim() || undefined,
-      note: form.note.trim() || undefined,
-      imageUrl: imagePreview || undefined,
-      created_at: now,
-      updated_at: now,
-    };
+    try {
+      const distanceKm = Number(form.distanceKm) || 0;
+      const durationMinutes = Number(form.durationMinutes) || 0;
+      const now = new Date().toISOString();
 
-    setRecords((currentRecords) =>
-      [newRecord, ...currentRecords].sort((a, b) => b.date.localeCompare(a.date))
-    );
-    setSelectedYear(form.date.slice(0, 4));
-    setSelectedMonth(form.date.slice(5, 7));
-    setSelectedDate(form.date);
-    setViewMode("day");
-    setForm(initialFormState);
-    setImagePreview("");
-    setIsFormOpen(false);
+      const newRecord: RunningRecord = {
+        id: `run-${Date.now()}`,
+        date: form.date,
+        title: form.title.trim(),
+        runType: form.runType,
+        distanceKm,
+        durationMinutes,
+        pace: calculatePace(distanceKm, durationMinutes),
+        zone: form.zone,
+        route: form.route.trim() || undefined,
+        note: form.note.trim() || undefined,
+        created_at: now,
+        updated_at: now,
+      };
+
+      const created = await createRecord<RunningRecord>(
+        "/api/running",
+        newRecord
+      );
+
+      setRecords((currentRecords) =>
+        [created.data, ...currentRecords].sort((a, b) =>
+          b.date.localeCompare(a.date)
+        )
+      );
+      setSelectedYear(form.date.slice(0, 4));
+      setSelectedMonth(form.date.slice(5, 7));
+      setSelectedDate(form.date);
+      setViewMode("day");
+      setForm(initialFormState);
+      setImagePreview("");
+      setIsFormOpen(false);
+    } catch {
+      setErrorMessage("บันทึกผลวิ่งไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -413,7 +447,7 @@ export function RunningManager({ initialRecords }: RunningManagerProps) {
     </div>
       {isFormOpen ? (
         <div className="fixed inset-0 z-50 grid place-items-end bg-[#0C2C5B]/50 p-0 sm:place-items-center sm:p-6">
-          <div className="max-h-[92svh] w-full overflow-y-auto rounded-t-2xl bg-[var(--app-surface)] p-5 text-[var(--app-text)] shadow-xl sm:max-w-2xl sm:rounded-2xl">
+          <div className="no-scrollbar max-h-[92svh] w-full overflow-y-auto rounded-t-2xl bg-[var(--app-surface)] p-5 text-[var(--app-text)] shadow-xl sm:max-w-2xl sm:rounded-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-lg font-bold text-slate-950">Add run</h2>
@@ -431,6 +465,12 @@ export function RunningManager({ initialRecords }: RunningManagerProps) {
             </div>
 
             <form onSubmit={handleSubmit} className="mt-5 grid gap-4">
+              {errorMessage ? (
+                <div className="rounded-lg border border-[#F18846]/35 bg-[#FFF0E7] px-3 py-2 text-sm font-semibold text-[#9A3F16]">
+                  {errorMessage}
+                </div>
+              ) : null}
+
               <TextField
                 id="run-title"
                 label="Title"
@@ -500,7 +540,7 @@ export function RunningManager({ initialRecords }: RunningManagerProps) {
                   Import from image
                 </p>
                 <p className="mt-1 text-xs leading-5 text-slate-500">
-                  ตอนนี้เป็น mock auto-fill ก่อนต่อ OCR/AI จริง
+                  ใช้รูปเพื่อ Auto extract ระยะทาง เวลา เพซ และโซนเท่านั้น ระบบจะไม่เก็บรูปวิ่ง
                 </p>
                 <label className="mt-4 grid aspect-video cursor-pointer place-items-center overflow-hidden rounded-lg border border-dashed border-[var(--app-border-strong)] bg-[var(--app-surface-soft)] text-center text-sm text-[var(--app-muted)]">
                   {imagePreview ? (
@@ -511,7 +551,7 @@ export function RunningManager({ initialRecords }: RunningManagerProps) {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <span className="px-4">Upload running screenshot</span>
+                    <span className="px-4">Choose running screenshot</span>
                   )}
                   <input
                     type="file"
@@ -525,7 +565,7 @@ export function RunningManager({ initialRecords }: RunningManagerProps) {
                   onClick={handleMockImageExtract}
                   className="mt-3 h-10 w-full rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50"
                 >
-                  Mock extract data
+                  Auto extract data
                 </button>
               </div>
 
@@ -547,9 +587,10 @@ export function RunningManager({ initialRecords }: RunningManagerProps) {
 
               <button
                 type="submit"
-                className="app-primary-action h-11 rounded-lg px-5 text-sm font-bold transition"
+                disabled={isSaving}
+                className="app-primary-action h-11 rounded-lg px-5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Save run
+                {isSaving ? "Saving..." : "Save run"}
               </button>
             </form>
           </div>

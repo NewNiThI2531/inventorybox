@@ -1,6 +1,11 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import {
+  createRecord,
+  fetchRecords,
+  updateRecord,
+} from "../../lib/client/api";
 import type { NoteRecord } from "../../types/note";
 
 const noteCategories = ["Personal", "Project", "Bills", "Home", "Other"];
@@ -45,6 +50,24 @@ export function NotesManager({ initialNotes }: NotesManagerProps) {
   const [notes, setNotes] = useState(initialNotes);
   const [form, setForm] = useState(initialFormState);
   const [activeFilter, setActiveFilter] = useState<NoteFilter>("All");
+  const [isSaving, setIsSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    fetchRecords<NoteRecord>("/api/notes")
+      .then((response) => {
+        if (isMounted) {
+          setNotes(response.data);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const today = getTodayDate();
 
@@ -94,8 +117,10 @@ export function NotesManager({ initialNotes }: NotesManagerProps) {
     }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setIsSaving(true);
+    setErrorMessage("");
 
     const dueDate =
       form.dueMode === "date"
@@ -121,22 +146,48 @@ export function NotesManager({ initialNotes }: NotesManagerProps) {
       updated_at: now,
     };
 
-    setNotes((currentNotes) => [newNote, ...currentNotes]);
-    setForm(initialFormState);
+    try {
+      const created = await createRecord<NoteRecord>("/api/notes", newNote);
+
+      setNotes((currentNotes) => [created.data, ...currentNotes]);
+      setForm(initialFormState);
+    } catch {
+      setErrorMessage("บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
-  function toggleDone(id: string) {
+  async function toggleDone(id: string) {
+    const currentNote = notes.find((note) => note.id === id);
+
+    if (!currentNote) {
+      return;
+    }
+
+    const updatedNote: NoteRecord = {
+      ...currentNote,
+      status: currentNote.status === "done" ? "active" : "done",
+      updated_at: new Date().toISOString(),
+    };
+
     setNotes((currentNotes) =>
       currentNotes.map((note) =>
-        note.id === id
-          ? {
-              ...note,
-              status: note.status === "done" ? "active" : "done",
-              updated_at: new Date().toISOString(),
-            }
-          : note
+        note.id === id ? updatedNote : note
       )
     );
+
+    try {
+      const response = await updateRecord<NoteRecord>("/api/notes", updatedNote);
+
+      setNotes((currentNotes) =>
+        currentNotes.map((note) => (note.id === id ? response.data : note))
+      );
+    } catch {
+      setNotes((currentNotes) =>
+        currentNotes.map((note) => (note.id === id ? currentNote : note))
+      );
+    }
   }
 
   return (
@@ -148,6 +199,12 @@ export function NotesManager({ initialNotes }: NotesManagerProps) {
         </p>
 
         <form onSubmit={handleSubmit} className="mt-5 grid gap-4">
+          {errorMessage ? (
+            <div className="rounded-lg border border-[#F18846]/35 bg-[#FFF0E7] px-3 py-2 text-sm font-semibold text-[#9A3F16]">
+              {errorMessage}
+            </div>
+          ) : null}
+
           <div className="grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1">
             {(["task", "note"] as const).map((type) => (
               <button
@@ -272,9 +329,10 @@ export function NotesManager({ initialNotes }: NotesManagerProps) {
 
           <button
             type="submit"
-            className="app-primary-action h-11 rounded-lg px-5 text-sm font-bold transition"
+            disabled={isSaving}
+            className="app-primary-action h-11 rounded-lg px-5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Save
+            {isSaving ? "Saving..." : "Save"}
           </button>
         </form>
       </section>
@@ -299,7 +357,7 @@ export function NotesManager({ initialNotes }: NotesManagerProps) {
                 </p>
               </div>
 
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
                 {filters.map((filter) => (
                   <button
                     key={filter}

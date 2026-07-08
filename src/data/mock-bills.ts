@@ -1,48 +1,4 @@
 import type { MonthlyBill } from "../types/bill";
 
 export const mockBills: MonthlyBill[] = [
-  {
-    id: "bill-001",
-    name: "Internet",
-    amount: 1099,
-    dueDate: "2026-07-05",
-    category: "Utilities",
-    status: "unpaid",
-    note: "จ่ายผ่านแอปธนาคาร",
-    created_at: "2026-07-01",
-    updated_at: "2026-07-01",
-  },
-  {
-    id: "bill-002",
-    name: "Electricity",
-    amount: 820,
-    dueDate: "2026-07-12",
-    category: "Utilities",
-    status: "unpaid",
-    note: "เช็กยอดก่อนจ่าย",
-    created_at: "2026-07-01",
-    updated_at: "2026-07-01",
-  },
-  {
-    id: "bill-003",
-    name: "iCloud",
-    amount: 35,
-    dueDate: "2026-07-18",
-    category: "Subscription",
-    status: "paid",
-    note: "ตัดบัตรอัตโนมัติ",
-    created_at: "2026-07-01",
-    updated_at: "2026-07-01",
-  },
-  {
-    id: "bill-004",
-    name: "Mobile plan",
-    amount: 499,
-    dueDate: "2026-07-25",
-    category: "Phone",
-    status: "unpaid",
-    note: "แพ็กเกจรายเดือน",
-    created_at: "2026-07-01",
-    updated_at: "2026-07-01",
-  },
 ];

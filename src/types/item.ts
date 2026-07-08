@@ -4,7 +4,14 @@ export type PersonalItem = {
   category: string;
   quantity: number;
   unit?: string;
+  unitsPerPack?: number;
+  packUnit?: string;
+  sizeValue?: number;
+  sizeUnit?: string;
   price?: number;
+  paidPrice?: number;
+  priceNote?: string;
+  rating?: number;
   status?: string;
   note?: string;
   barcode?: string;

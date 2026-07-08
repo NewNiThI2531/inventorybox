@@ -2,15 +2,75 @@
 
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
+import {
+  createRecord,
+  deleteRecord,
+  fetchRecords,
+  updateRecord,
+  uploadFile,
+} from "../../lib/client/api";
 import type { PersonalItem } from "../../types/item";
+import { BarcodeScanner } from "./barcode-scanner";
 
 const itemCategories = ["Home", "Skincare", "Health", "Work", "Other"];
 const itemStatuses = ["Available", "Low stock", "Out of stock", "Check expiry"];
-const chartColors = ["#3381B1", "#F3BC3C", "#F18846", "#374756", "#0C2C5B"];
+const stockUnits = ["piece", "pack", "box", "bottle", "bag", "tube", "jar", "can"];
+const packUnits = ["piece", "bottle", "can", "sachet", "tablet", "bag", "roll"];
+const sizeUnits = ["", "ml", "L", "g", "kg", "oz", "tablet", "piece"];
+const chartColors = ["#4F8FAF", "#D9AD4A", "#D98A5F", "#5F7180", "#12345F"];
 const ITEMS_STORAGE_KEY = "inventorybox_items";
+
+const itemOptionLabels = {
+  th: {
+    categories: {
+      Home: "ของใช้ในบ้าน",
+      Skincare: "สกินแคร์",
+      Health: "สุขภาพ",
+      Work: "งาน",
+      Other: "อื่น ๆ",
+    },
+    statuses: {
+      Available: "มีของ",
+      "Low stock": "ใกล้หมด",
+      "Out of stock": "หมดแล้ว",
+      "Check expiry": "เช็กวันหมดอายุ",
+    },
+    units: {
+      piece: "ชิ้น",
+      pack: "แพ็ก",
+      box: "กล่อง",
+      bottle: "ขวด",
+      bag: "ถุง",
+      tube: "หลอด",
+      jar: "กระปุก",
+      can: "กระป๋อง",
+      sachet: "ซอง",
+      tablet: "เม็ด",
+      roll: "ม้วน",
+      "": "ไม่ระบุ",
+    },
+    sizeUnits: {
+      "": "ไม่ระบุ",
+      ml: "มิลลิลิตร",
+      L: "ลิตร",
+      g: "กรัม",
+      kg: "กิโลกรัม",
+      oz: "ออนซ์",
+      tablet: "เม็ด",
+      piece: "ชิ้น",
+    },
+  },
+  en: {
+    categories: {},
+    statuses: {},
+    units: {},
+    sizeUnits: { "": "Not specified" },
+  },
+} as const;
 
 type ItemsManagerProps = {
   initialItems: PersonalItem[];
+  locale: "th" | "en";
 };
 
 type ItemFormState = {
@@ -18,7 +78,14 @@ type ItemFormState = {
   category: string;
   quantity: string;
   unit: string;
+  unitsPerPack: string;
+  packUnit: string;
+  sizeValue: string;
+  sizeUnit: string;
   price: string;
+  paidPrice: string;
+  priceNote: string;
+  rating: string;
   status: string;
   barcode: string;
   note: string;
@@ -27,37 +94,193 @@ type ItemFormState = {
 const initialFormState: ItemFormState = {
   name: "",
   category: "Home",
-  quantity: "1",
+  quantity: "",
   unit: "piece",
+  unitsPerPack: "",
+  packUnit: "piece",
+  sizeValue: "",
+  sizeUnit: "",
   price: "",
+  paidPrice: "",
+  priceNote: "",
+  rating: "0",
   status: "Available",
   barcode: "",
   note: "",
 };
 
-export function ItemsManager({ initialItems }: ItemsManagerProps) {
-  const [items, setItems] = useState<PersonalItem[]>(() => {
-    if (typeof window === "undefined") {
-      return initialItems;
-    }
+const itemCopy = {
+  th: {
+    quickAdd: "เพิ่มรายการ",
+    quickAddDescription:
+      "เพิ่มหรือแก้ไขของใช้ พร้อมรูป บาร์โค้ด ราคา แพ็ก และเรตติ้ง",
+    addItem: "+ เพิ่มของใช้",
+    shopMode: "โหมดซื้อของ",
+    modalSource: "ข้อมูลของใช้",
+    addTitle: "เพิ่มของใช้",
+    editTitle: "แก้ไขของใช้",
+    name: "ชื่อ",
+    namePlaceholder: "เช่น Shampoo",
+    category: "หมวดหมู่",
+    status: "สถานะ",
+    stockQuantity: "จำนวนที่มี",
+    stockUnit: "หน่วย",
+    packageSize: "แพ็ก / ขนาด",
+    packageDescription: "ตัวอย่าง: น้ำ 1 pack มี 6 bottle ขนาด 1.5 L ต่อขวด",
+    unitsPerPack: "จำนวนต่อแพ็ก",
+    packUnit: "หน่วยในแพ็ก",
+    sizePerUnit: "ขนาดต่อชิ้น",
+    sizeUnit: "หน่วยขนาด",
+    rating: "เรตติ้ง",
+    noRating: "ยังไม่ให้คะแนน",
+    price: "ราคา",
+    priceDescription:
+      "ใส่ราคาปกติ และราคาที่จ่ายจริง เช่น ราคาสมาชิก โปรโมชัน หรือคูปอง",
+    regularPrice: "ราคาปกติ",
+    paidPrice: "ราคาที่จ่ายจริง",
+    priceNote: "หมายเหตุราคา",
+    priceNotePlaceholder: "สมาชิก / โปรโมชัน / คูปอง",
+    barcode: "บาร์โค้ด",
+    scanBarcode: "สแกนบาร์โค้ด",
+    mockScan: "เติมตัวอย่าง",
+    scannerTitle: "สแกนบาร์โค้ด",
+    scannerDescription: "หันกล้องไปที่บาร์โค้ดบนสินค้า ระบบจะเติมเลขให้อัตโนมัติ",
+    scannerUnsupported:
+      "เบราว์เซอร์นี้ยังไม่รองรับการสแกนบาร์โค้ด หรือไม่สามารถเปิดกล้องได้",
+    note: "หมายเหตุ",
+    notePlaceholder: "รายละเอียดเพิ่มเติม",
+    photo: "รูปภาพ",
+    photoDescription: "รูปจะถูกอัปโหลดเข้า Cloudinary เมื่อบันทึกข้อมูล",
+    uploadPhoto: "อัปโหลดหรือถ่ายรูป",
+    mockImage: "เติมจากตัวอย่างภาพ",
+    cancel: "ยกเลิก",
+    save: "บันทึก",
+    update: "อัปเดต",
+    saving: "กำลังบันทึก...",
+    edit: "แก้ไข",
+    delete: "ลบ",
+    actions: "จัดการ",
+    itemRecords: "รายการของใช้",
+    itemRecordsDescription: "รายการที่เพิ่มจะบันทึกผ่าน API เมื่อเชื่อมต่อ production",
+    saveError: "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+    deleteError: "ลบรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+    shoppingList: "รายการซื้อซ้ำ",
+    shoppingDescription:
+      "เปิดหน้า list แยกสำหรับดูของที่เคยซื้อ โดยเลือกทั้งหมดหรือแยกตามหมวดหมู่ได้",
+    openShoppingList: "เปิดรายการซื้อซ้ำ",
+    quantityPlaceholder: "เช่น 1",
+    regularPricePlaceholder: "เช่น 100",
+    paidPricePlaceholder: "เช่น 89",
+    barcodePlaceholder: "สแกนหรือกรอกเลขบาร์โค้ด",
+  },
+  en: {
+    quickAdd: "Quick add",
+    quickAddDescription:
+      "Add or edit items with photo, barcode, price, package details, and rating.",
+    addItem: "+ Add item",
+    shopMode: "Shop Mode",
+    modalSource: "Item record",
+    addTitle: "Add item",
+    editTitle: "Edit item",
+    name: "Name",
+    namePlaceholder: "e.g. Shampoo",
+    category: "Category",
+    status: "Status",
+    stockQuantity: "Stock quantity",
+    stockUnit: "Stock unit",
+    packageSize: "Package / size",
+    packageDescription: "Example: 1 pack has 6 bottles, 1.5 L each.",
+    unitsPerPack: "Units per pack",
+    packUnit: "Pack unit",
+    sizePerUnit: "Size per unit",
+    sizeUnit: "Size unit",
+    rating: "Rating",
+    noRating: "No rating",
+    price: "Price",
+    priceDescription:
+      "Enter regular price and actual paid price, such as member price, promotion, or coupon.",
+    regularPrice: "Regular price",
+    paidPrice: "Paid price",
+    priceNote: "Price note",
+    priceNotePlaceholder: "Member / promo / coupon",
+    barcode: "Barcode",
+    scanBarcode: "Scan barcode",
+    mockScan: "Quick fill",
+    scannerTitle: "Scan barcode",
+    scannerDescription:
+      "Point the camera at the product barcode. The field will fill automatically.",
+    scannerUnsupported:
+      "This browser does not support barcode scanning or camera access failed.",
+    note: "Note",
+    notePlaceholder: "More details",
+    photo: "Photo",
+    photoDescription: "The image will be uploaded to Cloudinary when saved.",
+    uploadPhoto: "Upload or take photo",
+    mockImage: "Fill from image example",
+    cancel: "Cancel",
+    save: "Save item",
+    update: "Update item",
+    saving: "Saving...",
+    edit: "Edit",
+    delete: "Delete",
+    actions: "Actions",
+    itemRecords: "Item records",
+    itemRecordsDescription: "Added records are saved through the API in production.",
+    saveError: "Could not save. Please try again.",
+    deleteError: "Could not delete. Please try again.",
+    shoppingList: "Shopping list",
+    shoppingDescription:
+      "Open a focused list of saved items and filter by all or category.",
+    openShoppingList: "Open shopping list",
+    quantityPlaceholder: "e.g. 1",
+    regularPricePlaceholder: "e.g. 100",
+    paidPricePlaceholder: "e.g. 89",
+    barcodePlaceholder: "Scan or enter barcode",
+  },
+} as const;
 
-    const storedItems = window.localStorage.getItem(ITEMS_STORAGE_KEY);
+type ItemCopy = (typeof itemCopy)[keyof typeof itemCopy];
 
-    return storedItems ? (JSON.parse(storedItems) as PersonalItem[]) : initialItems;
-  });
+export function ItemsManager({ initialItems, locale }: ItemsManagerProps) {
+  const copy = itemCopy[locale];
+  const [items, setItems] = useState<PersonalItem[]>(initialItems);
   const [form, setForm] = useState(initialFormState);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [imagePreview, setImagePreview] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [isBarcodeScannerOpen, setIsBarcodeScannerOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    window.localStorage.setItem(ITEMS_STORAGE_KEY, JSON.stringify(items));
-  }, [items]);
+    let isMounted = true;
+
+    fetchRecords<PersonalItem>("/api/items")
+      .then((response) => {
+        if (!isMounted) {
+          return;
+        }
+
+        setItems(response.data);
+        window.localStorage.setItem(ITEMS_STORAGE_KEY, JSON.stringify(response.data));
+      })
+      .catch(() => {
+        if (isMounted) {
+          setErrorMessage(copy.saveError);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [copy.saveError]);
 
   const summary = useMemo(() => {
     const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
     const lowStock = items.filter((item) => item.status === "Low stock").length;
     const totalValue = items.reduce(
-      (sum, item) => sum + (item.price || 0) * item.quantity,
+      (sum, item) => sum + getEffectivePrice(item) * item.quantity,
       0
     );
     const categoryTotals = itemCategories
@@ -87,6 +310,9 @@ export function ItemsManager({ initialItems }: ItemsManagerProps) {
   function resetForm() {
     setForm(initialFormState);
     setImagePreview("");
+    setImageFile(null);
+    setEditingItemId(null);
+    setErrorMessage("");
   }
 
   function closeModal() {
@@ -99,9 +325,11 @@ export function ItemsManager({ initialItems }: ItemsManagerProps) {
 
     if (!file) {
       setImagePreview("");
+      setImageFile(null);
       return;
     }
 
+    setImageFile(file);
     setImagePreview(URL.createObjectURL(file));
   }
 
@@ -114,31 +342,108 @@ export function ItemsManager({ initialItems }: ItemsManagerProps) {
       ...currentForm,
       name: currentForm.name || "Detected item",
       category: currentForm.category || "Other",
-      note: currentForm.note || "Auto-filled from image mock scan",
+      note: currentForm.note || "Auto-filled from image scan",
     }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleEditItem(item: PersonalItem) {
+    setEditingItemId(item.id);
+    setForm({
+      name: item.name,
+      category: item.category,
+      quantity: String(item.quantity || 1),
+      unit: item.unit || "piece",
+      unitsPerPack: item.unitsPerPack ? String(item.unitsPerPack) : "",
+      packUnit: item.packUnit || "piece",
+      sizeValue: item.sizeValue ? String(item.sizeValue) : "",
+      sizeUnit: item.sizeUnit || "",
+      price: item.price ? String(item.price) : "",
+      paidPrice: item.paidPrice ? String(item.paidPrice) : "",
+      priceNote: item.priceNote || "",
+      rating: item.rating ? String(item.rating) : "0",
+      status: item.status || "Available",
+      barcode: item.barcode || "",
+      note: item.note || "",
+    });
+    setImagePreview(item.imageUrl || "");
+    setImageFile(null);
+    setErrorMessage("");
+    setIsModalOpen(true);
+  }
+
+  async function handleDeleteItem(item: PersonalItem) {
+    const previousItems = items;
+    const nextItems = items.filter((currentItem) => currentItem.id !== item.id);
+
+    setItems(nextItems);
+    window.localStorage.setItem(ITEMS_STORAGE_KEY, JSON.stringify(nextItems));
+
+    try {
+      await deleteRecord<{ id: string }>("/api/items", item.id);
+    } catch {
+      setItems(previousItems);
+      window.localStorage.setItem(ITEMS_STORAGE_KEY, JSON.stringify(previousItems));
+      setErrorMessage(copy.deleteError);
+    }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setIsSaving(true);
+    setErrorMessage("");
 
-    const now = new Date().toISOString();
-    const newItem: PersonalItem = {
-      id: `item-${Date.now()}`,
-      name: form.name.trim(),
-      category: form.category,
-      quantity: Number(form.quantity) || 1,
-      unit: form.unit.trim() || "piece",
-      price: form.price ? Number(form.price) : undefined,
-      status: form.status,
-      barcode: form.barcode.trim() || undefined,
-      imageUrl: imagePreview || undefined,
-      note: form.note.trim() || undefined,
-      created_at: now,
-      updated_at: now,
-    };
+    try {
+      const now = new Date().toISOString();
+      let imageUrl = imagePreview || undefined;
+      let imageFileId: string | undefined;
 
-    setItems((currentItems) => [newItem, ...currentItems]);
-    closeModal();
+      if (imageFile) {
+        const uploaded = await uploadFile(imageFile);
+
+        imageUrl = uploaded.data.url || imageUrl;
+        imageFileId = uploaded.data.fileId || undefined;
+      }
+
+      const preparedItem: PersonalItem = {
+        id: editingItemId || `item-${Date.now()}`,
+        name: form.name.trim(),
+        category: form.category,
+        quantity: Number(form.quantity) || 1,
+        unit: form.unit.trim() || "piece",
+        unitsPerPack: form.unitsPerPack
+          ? Number(form.unitsPerPack) || undefined
+          : undefined,
+        packUnit: form.unitsPerPack ? form.packUnit.trim() || undefined : undefined,
+        sizeValue: form.sizeValue ? Number(form.sizeValue) || undefined : undefined,
+        sizeUnit: form.sizeValue ? form.sizeUnit.trim() || undefined : undefined,
+        price: form.price ? Number(form.price) : undefined,
+        paidPrice: form.paidPrice ? Number(form.paidPrice) : undefined,
+        priceNote: form.priceNote.trim() || undefined,
+        rating: Number(form.rating) || undefined,
+        status: form.status,
+        barcode: form.barcode.trim() || undefined,
+        imageUrl,
+        imageFileId,
+        note: form.note.trim() || undefined,
+        created_at: now,
+        updated_at: now,
+      };
+
+      const saved = editingItemId
+        ? await updateRecord<PersonalItem>("/api/items", preparedItem)
+        : await createRecord<PersonalItem>("/api/items", preparedItem);
+      const nextItems = editingItemId
+        ? items.map((item) => (item.id === editingItemId ? saved.data : item))
+        : [saved.data, ...items];
+
+      setItems(nextItems);
+      window.localStorage.setItem(ITEMS_STORAGE_KEY, JSON.stringify(nextItems));
+      closeModal();
+    } catch {
+      setErrorMessage(copy.saveError);
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -151,32 +456,37 @@ export function ItemsManager({ initialItems }: ItemsManagerProps) {
           />
 
           <div className="rounded-xl border border-[#D8E2EA] bg-[#FAFCFE] p-5 shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
-            <h2 className="text-lg font-bold text-slate-950">Quick add</h2>
+            <h2 className="text-lg font-bold text-slate-950">{copy.quickAdd}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-500">
-              เพิ่มของใช้ผ่าน pop-up พร้อมช่อง barcode และรูปภาพแบบ mock
-              ก่อนเชื่อม Google Sheet / Drive
+              {copy.quickAddDescription}
             </p>
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
               className="app-primary-action mt-5 h-11 w-full rounded-lg px-5 text-sm font-bold transition"
             >
-              + Add item
+              {copy.addItem}
             </button>
+            <Link
+              href="/items/cart"
+              className="app-secondary-action mt-3 inline-flex h-11 w-full items-center justify-center rounded-lg px-5 text-sm font-bold transition"
+            >
+              {copy.shopMode}
+            </Link>
           </div>
 
           <div className="rounded-lg border border-[#BAE3FA] bg-[#EDF6FA] p-5">
             <h2 className="text-lg font-bold text-[#0C2C5B]">
-              Shopping list
+              {copy.shoppingList}
             </h2>
             <p className="mt-2 text-sm leading-6 text-[#0C2C5B]">
-              เปิดหน้า list แยกสำหรับดูตอนซื้อของ โดยเลือก All หรือหมวดหมู่ได้
+              {copy.shoppingDescription}
             </p>
             <Link
               href="/items/shopping"
               className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#F3BC3C] px-5 text-sm font-bold text-[#0C2C5B] shadow-sm transition hover:bg-[#F18846] focus:outline-none focus:ring-4 focus:ring-[#F3BC3C]/30"
             >
-              Open shopping list
+              {copy.openShoppingList}
             </Link>
           </div>
         </section>
@@ -198,22 +508,43 @@ export function ItemsManager({ initialItems }: ItemsManagerProps) {
             />
           </div>
 
-          <ItemList items={items} />
+          <ItemList
+          items={items}
+          copy={copy}
+          onEditItem={handleEditItem}
+            onDeleteItem={handleDeleteItem}
+          />
         </section>
       </div>
 
       {isModalOpen ? (
         <AddItemModal
           form={form}
+          mode={editingItemId ? "edit" : "create"}
+          locale={locale}
+          copy={copy}
           imagePreview={imagePreview}
+          isSaving={isSaving}
+          errorMessage={errorMessage}
           onClose={closeModal}
           onSubmit={handleSubmit}
           onUpdateForm={updateForm}
           onImageChange={handleImageChange}
+          onOpenBarcodeScanner={() => setIsBarcodeScannerOpen(true)}
           onMockBarcodeScan={handleMockBarcodeScan}
           onMockImageScan={handleMockImageScan}
         />
       ) : null}
+
+      <BarcodeScanner
+        isOpen={isBarcodeScannerOpen}
+        title={copy.scannerTitle}
+        description={copy.scannerDescription}
+        unsupportedMessage={copy.scannerUnsupported}
+        closeLabel={copy.cancel}
+        onClose={() => setIsBarcodeScannerOpen(false)}
+        onDetected={(barcode) => updateForm("barcode", barcode)}
+      />
     </>
   );
 }
@@ -322,7 +653,7 @@ export function ShoppingList({
           </p>
         </div>
 
-        <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+        <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1">
           {categoryOptions.map((category) => {
             const count =
               category === "All" ? allItems.length : countByCategory[category];
@@ -369,11 +700,16 @@ export function ShoppingList({
 
               <div className="mt-3 flex flex-wrap gap-1.5 text-xs font-medium text-slate-600">
                 <span className="rounded-full bg-[var(--app-surface-muted)] px-2.5 py-1">
-                  {item.quantity} {item.unit || "piece"}
+                  {formatItemAmount(item)}
                 </span>
-                {item.price ? (
+                {item.rating ? (
                   <span className="rounded-full bg-[var(--app-surface-muted)] px-2.5 py-1">
-                    {item.price.toLocaleString()} THB
+                    {formatStars(item.rating)}
+                  </span>
+                ) : null}
+                {item.price || item.paidPrice ? (
+                  <span className="rounded-full bg-[var(--app-surface-muted)] px-2.5 py-1">
+                    {formatPrice(item)}
                   </span>
                 ) : null}
               </div>
@@ -415,31 +751,45 @@ function ItemImage({ item }: { item: PersonalItem }) {
 
 function AddItemModal({
   form,
+  mode,
+  locale,
+  copy,
   imagePreview,
+  isSaving,
+  errorMessage,
   onClose,
   onSubmit,
   onUpdateForm,
   onImageChange,
+  onOpenBarcodeScanner,
   onMockBarcodeScan,
   onMockImageScan,
 }: {
   form: ItemFormState;
+  mode: "create" | "edit";
+  locale: "th" | "en";
+  copy: ItemCopy;
   imagePreview: string;
+  isSaving: boolean;
+  errorMessage: string;
   onClose: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onUpdateForm: (field: keyof ItemFormState, value: string) => void;
   onImageChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  onOpenBarcodeScanner: () => void;
   onMockBarcodeScan: () => void;
   onMockImageScan: () => void;
 }) {
   return (
     <div className="fixed inset-0 z-50 grid place-items-end bg-[#0C2C5B]/50 p-0 sm:place-items-center sm:p-6">
-      <div className="max-h-[92svh] w-full overflow-y-auto rounded-t-2xl bg-[var(--app-surface)] text-[var(--app-text)] shadow-xl sm:max-w-3xl sm:rounded-2xl">
+      <div className="no-scrollbar max-h-[92svh] w-full overflow-y-auto rounded-t-2xl bg-[var(--app-surface)] text-[var(--app-text)] shadow-xl sm:max-w-3xl sm:rounded-2xl">
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[var(--app-border)] bg-[var(--app-surface)] px-5 py-4">
           <div>
-            <p className="text-sm font-semibold text-[#0C2C5B]">Mock item</p>
+            <p className="text-sm font-semibold text-[#0C2C5B]">
+              {copy.modalSource}
+            </p>
             <h2 className="mt-1 text-2xl font-bold text-slate-950">
-              Add item
+              {mode === "edit" ? copy.editTitle : copy.addTitle}
             </h2>
           </div>
           <button
@@ -453,6 +803,11 @@ function AddItemModal({
         </div>
 
         <form onSubmit={onSubmit} className="grid gap-5 p-5">
+          {errorMessage ? (
+            <div className="rounded-lg border border-[#F18846]/35 bg-[#FFF0E7] px-3 py-2 text-sm font-semibold text-[#9A3F16]">
+              {errorMessage}
+            </div>
+          ) : null}
           <div className="grid gap-5 lg:grid-cols-[1fr_260px]">
             <section className="grid gap-4">
               <div>
@@ -460,14 +815,14 @@ function AddItemModal({
                   htmlFor="item-name"
                   className="text-sm font-semibold text-slate-800"
                 >
-                  Name
+                  {copy.name}
                 </label>
                 <input
                   id="item-name"
                   value={form.name}
                   onChange={(event) => onUpdateForm("name", event.target.value)}
                   className="mt-2 h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-[#3381B1] focus:ring-4 focus:ring-[#3381B1]/20"
-                  placeholder="เช่น Shampoo"
+                  placeholder={copy.namePlaceholder}
                   required
                 />
               </div>
@@ -475,16 +830,18 @@ function AddItemModal({
               <div className="grid gap-4 sm:grid-cols-2">
                 <SelectField
                   id="item-category"
-                  label="Category"
+                  label={copy.category}
                   value={form.category}
                   options={itemCategories}
+                  optionLabels={itemOptionLabels[locale].categories}
                   onChange={(value) => onUpdateForm("category", value)}
                 />
                 <SelectField
                   id="item-status"
-                  label="Status"
+                  label={copy.status}
                   value={form.status}
                   options={itemStatuses}
+                  optionLabels={itemOptionLabels[locale].statuses}
                   onChange={(value) => onUpdateForm("status", value)}
                 />
               </div>
@@ -492,29 +849,115 @@ function AddItemModal({
               <div className="grid grid-cols-2 gap-4">
                 <TextField
                   id="item-quantity"
-                  label="Quantity"
+                  label={copy.stockQuantity}
                   type="number"
                   min="1"
                   value={form.quantity}
+                  placeholder={copy.quantityPlaceholder}
                   onChange={(value) => onUpdateForm("quantity", value)}
+                  required
                 />
-                <TextField
+                <SelectField
                   id="item-unit"
-                  label="Unit"
+                  label={copy.stockUnit}
                   value={form.unit}
+                  options={stockUnits}
+                  optionLabels={itemOptionLabels[locale].units}
                   onChange={(value) => onUpdateForm("unit", value)}
                 />
               </div>
 
-              <TextField
-                id="item-price"
-                label="Price"
-                type="number"
-                min="0"
-                value={form.price}
-                placeholder="0"
-                onChange={(value) => onUpdateForm("price", value)}
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <p className="text-sm font-bold text-slate-950">
+                  {copy.packageSize}
+                </p>
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  {copy.packageDescription}
+                </p>
+
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <TextField
+                    id="item-units-per-pack"
+                    label={copy.unitsPerPack}
+                    type="number"
+                    min="0"
+                    value={form.unitsPerPack}
+                    placeholder="6"
+                    onChange={(value) => onUpdateForm("unitsPerPack", value)}
+                  />
+                  <SelectField
+                    id="item-pack-unit"
+                    label={copy.packUnit}
+                    value={form.packUnit}
+                    options={packUnits}
+                    optionLabels={itemOptionLabels[locale].units}
+                    onChange={(value) => onUpdateForm("packUnit", value)}
+                  />
+                </div>
+
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <TextField
+                    id="item-size-value"
+                  label={copy.sizePerUnit}
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.sizeValue}
+                  placeholder="1.5"
+                    onChange={(value) => onUpdateForm("sizeValue", value)}
+                  />
+                  <SelectField
+                    id="item-size-unit"
+                    label={copy.sizeUnit}
+                    value={form.sizeUnit}
+                    options={sizeUnits}
+                    optionLabels={itemOptionLabels[locale].sizeUnits}
+                    onChange={(value) => onUpdateForm("sizeUnit", value)}
+                  />
+                </div>
+              </div>
+
+              <StarRatingInput
+                value={Number(form.rating) || 0}
+                copy={copy}
+                onChange={(value) => onUpdateForm("rating", String(value))}
               />
+
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <p className="text-sm font-bold text-slate-950">{copy.price}</p>
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  {copy.priceDescription}
+                </p>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <TextField
+                    id="item-price"
+                    label={copy.regularPrice}
+                    type="number"
+                    min="0"
+                    value={form.price}
+                    placeholder={copy.regularPricePlaceholder}
+                    onChange={(value) => onUpdateForm("price", value)}
+                  />
+                  <TextField
+                    id="item-paid-price"
+                    label={copy.paidPrice}
+                    type="number"
+                    min="0"
+                    value={form.paidPrice}
+                    placeholder={copy.paidPricePlaceholder}
+                    onChange={(value) => onUpdateForm("paidPrice", value)}
+                  />
+                </div>
+                <div className="mt-4">
+                  <TextField
+                    id="item-price-note"
+                    label={copy.priceNote}
+                    value={form.priceNote}
+                    placeholder={copy.priceNotePlaceholder}
+                    onChange={(value) => onUpdateForm("priceNote", value)}
+                  />
+                </div>
+              </div>
 
               <div>
                 <div className="flex items-end justify-between gap-3">
@@ -522,15 +965,24 @@ function AddItemModal({
                     htmlFor="item-barcode"
                     className="text-sm font-semibold text-slate-800"
                   >
-                    Barcode
+                    {copy.barcode}
                   </label>
-                  <button
-                    type="button"
-                    onClick={onMockBarcodeScan}
-                    className="text-xs font-bold text-[#0C2C5B]"
-                  >
-                    Mock scan
-                  </button>
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={onOpenBarcodeScanner}
+                      className="text-xs font-bold text-[#0C2C5B]"
+                    >
+                      {copy.scanBarcode}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onMockBarcodeScan}
+                      className="text-xs font-bold text-[#0C2C5B]"
+                    >
+                      {copy.mockScan}
+                    </button>
+                  </div>
                 </div>
                 <input
                   id="item-barcode"
@@ -539,7 +991,7 @@ function AddItemModal({
                     onUpdateForm("barcode", event.target.value)
                   }
                   className="mt-2 h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-[#3381B1] focus:ring-4 focus:ring-[#3381B1]/20"
-                  placeholder="Scan or enter barcode"
+                  placeholder={copy.barcodePlaceholder}
                 />
               </div>
 
@@ -548,22 +1000,22 @@ function AddItemModal({
                   htmlFor="item-note"
                   className="text-sm font-semibold text-slate-800"
                 >
-                  Note
+                  {copy.note}
                 </label>
                 <textarea
                   id="item-note"
                   value={form.note}
                   onChange={(event) => onUpdateForm("note", event.target.value)}
                   className="mt-2 min-h-24 w-full rounded-lg border border-slate-300 px-3 py-3 text-sm outline-none focus:border-[#3381B1] focus:ring-4 focus:ring-[#3381B1]/20"
-                  placeholder="รายละเอียดเพิ่มเติม"
+                  placeholder={copy.notePlaceholder}
                 />
               </div>
             </section>
 
             <section className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-              <p className="text-sm font-bold text-slate-950">Photo</p>
+              <p className="text-sm font-bold text-slate-950">{copy.photo}</p>
               <p className="mt-1 text-xs leading-5 text-slate-500">
-                ตอนนี้เป็น preview ในเครื่อง ก่อนต่อ Google Drive upload
+                {copy.photoDescription}
               </p>
 
               <label className="mt-4 grid aspect-square cursor-pointer place-items-center overflow-hidden rounded-lg border border-dashed border-[var(--app-border-strong)] bg-[var(--app-surface-soft)] text-center text-sm text-[var(--app-muted)]">
@@ -575,7 +1027,7 @@ function AddItemModal({
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <span className="px-4">Upload or take photo</span>
+                  <span className="px-4">{copy.uploadPhoto}</span>
                 )}
                 <input
                   type="file"
@@ -591,7 +1043,7 @@ function AddItemModal({
                 onClick={onMockImageScan}
                 className="mt-4 h-10 w-full rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50"
               >
-                Mock image auto-fill
+                {copy.mockImage}
               </button>
             </section>
           </div>
@@ -602,13 +1054,14 @@ function AddItemModal({
               onClick={onClose}
               className="h-11 rounded-lg border border-slate-300 px-5 text-sm font-bold text-slate-700 hover:bg-slate-50"
             >
-              Cancel
+              {copy.cancel}
             </button>
             <button
               type="submit"
-              className="app-primary-action h-11 rounded-lg px-5 text-sm font-bold transition"
+              disabled={isSaving}
+              className="app-primary-action h-11 rounded-lg px-5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Save item
+              {isSaving ? copy.saving : mode === "edit" ? copy.update : copy.save}
             </button>
           </div>
         </form>
@@ -617,20 +1070,30 @@ function AddItemModal({
   );
 }
 
-function ItemList({ items }: { items: PersonalItem[] }) {
+function ItemList({
+  items,
+  copy,
+  onEditItem,
+  onDeleteItem,
+}: {
+  items: PersonalItem[];
+  copy: ItemCopy;
+  onEditItem: (item: PersonalItem) => void;
+  onDeleteItem: (item: PersonalItem) => void;
+}) {
   return (
     <div className="rounded-xl border border-[#D8E2EA] bg-[#FAFCFE] shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
       <div className="border-b border-slate-100 p-5">
-        <h2 className="text-lg font-bold text-slate-950">Item records</h2>
+        <h2 className="text-lg font-bold text-slate-950">{copy.itemRecords}</h2>
         <p className="mt-1 text-sm text-slate-500">
-          รายการที่เพิ่มในหน้านี้จะอยู่ใน browser state ชั่วคราว
+          {copy.itemRecordsDescription}
         </p>
       </div>
 
       <div className="divide-y divide-slate-100">
         {items.map((item) => (
           <article key={item.id} className="p-4 sm:p-5">
-            <div className="grid gap-4 lg:grid-cols-[1fr_130px_120px_130px] lg:items-start">
+            <div className="grid gap-4 lg:grid-cols-[1fr_130px_170px_130px_110px_150px] lg:items-start">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-bold text-slate-950">{item.name}</h3>
@@ -649,18 +1112,132 @@ function ItemList({ items }: { items: PersonalItem[] }) {
               <InfoBlock label="Category" value={item.category} />
               <InfoBlock
                 label="Quantity"
-                value={`${item.quantity} ${item.unit || ""}`.trim()}
+                value={formatItemAmount(item)}
               />
               <InfoBlock
                 label="Price"
-                value={item.price ? `${item.price.toLocaleString()} THB` : "-"}
+                value={formatPrice(item)}
               />
+              <InfoBlock
+                label="Rating"
+                value={item.rating ? formatStars(item.rating) : "-"}
+              />
+              <div>
+                <p className="text-xs font-semibold uppercase text-slate-400">
+                  {copy.actions}
+                </p>
+                <div className="mt-2 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onEditItem(item)}
+                    className="h-9 rounded-lg border border-[#3381B1]/35 bg-[#E8F3F8] px-3 text-xs font-bold text-[#0C2C5B] hover:bg-[#D8ECF6]"
+                  >
+                    {copy.edit}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteItem(item)}
+                    className="h-9 rounded-lg border border-[#F18846]/35 bg-[#FFF0E7] px-3 text-xs font-bold text-[#9A3F16] hover:bg-[#F8D0BA]"
+                  >
+                    {copy.delete}
+                  </button>
+                </div>
+              </div>
             </div>
           </article>
         ))}
       </div>
     </div>
   );
+}
+
+function StarRatingInput({
+  value,
+  copy,
+  onChange,
+}: {
+  value: number;
+  copy: ItemCopy;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <div>
+      <p className="text-sm font-semibold text-slate-800">{copy.rating}</p>
+      <div className="mt-2 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+        {[1, 2, 3, 4, 5].map((star) => {
+          const isActive = star <= value;
+
+          return (
+            <button
+              key={star}
+              type="button"
+              onClick={() => onChange(star === value ? 0 : star)}
+              className={`text-2xl leading-none transition ${
+                isActive ? "text-[#F3BC3C]" : "text-slate-300 hover:text-[#F3BC3C]"
+              }`}
+              aria-label={`Set rating ${star}`}
+            >
+              ★
+            </button>
+          );
+        })}
+        <span className="ml-auto text-xs font-semibold text-slate-500">
+          {value ? `${value}/5` : copy.noRating}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function formatStars(rating: number) {
+  const safeRating = Math.min(Math.max(Math.round(rating), 0), 5);
+  return `${"★".repeat(safeRating)}${"☆".repeat(5 - safeRating)}`;
+}
+
+function formatItemAmount(item: PersonalItem) {
+  const base = `${item.quantity} ${item.unit || "piece"}`.trim();
+  const pack =
+    item.unitsPerPack && item.packUnit
+      ? ` x ${item.unitsPerPack} ${item.packUnit}`
+      : "";
+  const size =
+    item.sizeValue && item.sizeUnit ? ` x ${item.sizeValue} ${item.sizeUnit}` : "";
+  const totalSize = calculateTotalSize(item);
+
+  return `${base}${pack}${size}${totalSize ? ` (${totalSize})` : ""}`;
+}
+
+function calculateTotalSize(item: PersonalItem) {
+  if (!item.sizeValue || !item.sizeUnit) {
+    return "";
+  }
+
+  const total = item.quantity * (item.unitsPerPack || 1) * item.sizeValue;
+  const formatted = Number.isInteger(total) ? total.toString() : total.toFixed(2);
+
+  return `total ${formatted.replace(/\.00$/, "")} ${item.sizeUnit}`;
+}
+
+function getEffectivePrice(item: PersonalItem) {
+  return item.paidPrice ?? item.price ?? 0;
+}
+
+function formatPrice(item: PersonalItem) {
+  if (!item.price && !item.paidPrice) {
+    return "-";
+  }
+
+  const regularPrice = item.price ? `${item.price.toLocaleString()} THB` : "-";
+  const paidPrice = item.paidPrice
+    ? `${item.paidPrice.toLocaleString()} THB`
+    : regularPrice;
+  const note = item.priceNote ? ` · ${item.priceNote}` : "";
+
+  if (item.paidPrice && item.price && item.paidPrice !== item.price) {
+    return `${paidPrice} (${regularPrice})${note}`;
+  }
+
+  return `${paidPrice}${note}`;
 }
 
 function SummaryCard({ label, value }: { label: string; value: string }) {
@@ -678,7 +1255,9 @@ function TextField({
   value,
   type = "text",
   min,
+  step,
   placeholder,
+  required,
   onChange,
 }: {
   id: string;
@@ -686,7 +1265,9 @@ function TextField({
   value: string;
   type?: string;
   min?: string;
+  step?: string;
   placeholder?: string;
+  required?: boolean;
   onChange: (value: string) => void;
 }) {
   return (
@@ -698,10 +1279,12 @@ function TextField({
         id={id}
         type={type}
         min={min}
+        step={step}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         className="mt-2 h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-[#3381B1] focus:ring-4 focus:ring-[#3381B1]/20"
         placeholder={placeholder}
+        required={required}
       />
     </div>
   );
@@ -712,12 +1295,14 @@ function SelectField({
   label,
   value,
   options,
+  optionLabels,
   onChange,
 }: {
   id: string;
   label: string;
   value: string;
   options: string[];
+  optionLabels?: Record<string, string>;
   onChange: (value: string) => void;
 }) {
   return (
@@ -733,7 +1318,7 @@ function SelectField({
       >
         {options.map((option) => (
           <option key={option} value={option}>
-            {option}
+            {optionLabels?.[option] || option || "-"}
           </option>
         ))}
       </select>

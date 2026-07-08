@@ -2,9 +2,9 @@ import { CalendarClock, NotebookPen, Package, Receipt, Sparkles } from "lucide-r
 import { getServerDictionary } from "../../i18n/server";
 
 const previewStats = [
-  { label: "Items", value: "24", icon: Package },
-  { label: "Notes", value: "8", icon: NotebookPen },
-  { label: "Bills", value: "4", icon: CalendarClock },
+  { label: "Items", value: "0", icon: Package },
+  { label: "Notes", value: "0", icon: NotebookPen },
+  { label: "Bills", value: "0", icon: CalendarClock },
 ];
 
 export async function LoginPreviewPanel() {

@@ -7,8 +7,6 @@ export type ExpenseRecord = {
   paymentMethod: "cash" | "transfer" | "card" | "wallet";
   merchant?: string;
   note?: string;
-  receiptImageUrl?: string;
-  receiptFileId?: string;
   created_at?: string;
   updated_at?: string;
 };

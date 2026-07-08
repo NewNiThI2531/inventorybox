@@ -1,0 +1,58 @@
+# Changelog
+
+## 2026-07-08
+
+### Added
+
+- Added `@supabase/supabase-js`.
+- Added `cloudinary`.
+- Added `DATA_BACKEND` mode control with `auto`, `supabase`, `google`, and `mock`.
+- Added `IMAGE_BACKEND` mode control with `auto`, `cloudinary`, `supabase`, `google`, and `mock`.
+- Added Supabase server-side client setup.
+- Added Cloudinary server-side upload helper for item images.
+- Added Supabase CRUD helpers for production data routes.
+- Added Supabase mappers for converting app `camelCase` records to database `snake_case` rows.
+- Added Supabase Storage upload helper for item images.
+- Added Supabase env examples to `.env.example`.
+- Added Supabase schema migration SQL.
+- Added Supabase API grant migration SQL for `service_role`.
+- Added this changelog.
+- Added `HANDOFF.md` for future developers or agents.
+
+### Changed
+
+- API routes now prefer Supabase when configured:
+
+  ```txt
+  Supabase -> Google Apps Script -> mock data
+  ```
+
+- Production can now use `DATA_BACKEND=supabase` to prevent accidental fallback to mock data.
+- `/api/items`, `/api/notes`, `/api/expenses`, `/api/bills`, `/api/running`, and `/api/workouts` are wired to Supabase tables.
+- `/api/dashboard` reads Supabase data when Supabase is configured.
+- `/api/uploads` uploads item images to Cloudinary when `IMAGE_BACKEND=cloudinary`.
+- `/api/uploads` can still fall back to Supabase Storage, Google Drive, or mock when configured that way.
+- README now documents Supabase as the production backend and Google Apps Script as fallback / legacy.
+- README and HANDOFF now document the Supabase permission fix when PostgREST returns `permission denied for table items`.
+- HANDOFF now records that local direct DB grant attempts were blocked by unavailable DB host / pooler tenant and unavailable Chrome automation.
+- Confirmed Supabase `service_role` can read all production tables after the grant migration was run.
+- Cleared sample mock records before production deploy.
+- Protected pages now initialize empty and load real records from Supabase.
+- Dashboard now reads real Supabase data and shows empty states instead of hardcoded sample items and bills.
+- Production defaults now prefer Supabase for data and Cloudinary for item images.
+
+### Notes
+
+- The current Supabase schema does not yet persist these TypeScript fields:
+
+  ```txt
+  notes.type
+  notes.remindAt
+  running.pace
+  workouts.dayOfWeek
+  bills.attachmentFileId
+  bills.attachmentUrl
+  ```
+
+- The mapper intentionally omits those missing columns so the current Supabase tables work without additional migrations.
+- `SUPABASE_SERVICE_ROLE_KEY` is server-only and must never be exposed in client components.
