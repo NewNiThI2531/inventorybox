@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-07-10
+
+### Added
+
+- Added Supabase-backed `shopping_cart_items` for cross-device pending shopping carts.
+- Added `/api/shopping-cart` CRUD route and `/api/shopping-cart/checkout` promotion route.
+- Added `/items/pending` for reviewing pending shopping items and totals before saving.
+
+### Changed
+
+- `/items/cart` now writes pending shopping rows to Supabase instead of local browser storage.
+- Checkout now promotes pending cart rows into `items` and clears the temporary cart rows.
+
 ## 2026-07-08
 
 ### Added

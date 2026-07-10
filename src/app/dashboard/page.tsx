@@ -18,13 +18,14 @@ import {
   billMapper,
   expenseMapper,
   itemMapper,
-  noteMapper,
 } from "../../lib/supabase/mappers";
-import { listSupabaseRecords } from "../../lib/supabase/records";
+import {
+  countSupabaseRecords,
+  listSupabaseRecords,
+} from "../../lib/supabase/records";
 import type { MonthlyBill } from "../../types/bill";
 import type { ExpenseRecord } from "../../types/expense";
 import type { PersonalItem } from "../../types/item";
-import type { NoteRecord } from "../../types/note";
 
 export const dynamic = "force-dynamic";
 
@@ -47,25 +48,47 @@ function formatDueDate(date: string) {
 
 export default async function DashboardPage() {
   const { locale, t } = await getServerDictionary();
-  const [items, notes, expenses, bills] = await Promise.all([
-    listSupabaseRecords<PersonalItem>("items", itemMapper),
-    listSupabaseRecords<NoteRecord>("notes", noteMapper),
-    listSupabaseRecords<ExpenseRecord>("expenses", expenseMapper),
-    listSupabaseRecords<MonthlyBill>("bills", billMapper),
-  ]);
   const currentMonth = new Date().toISOString().slice(0, 7);
-  const expensesThisMonth = expenses
-    .filter((expense) => expense.date.startsWith(currentMonth))
+  const nextMonth = new Date();
+  nextMonth.setMonth(nextMonth.getMonth() + 1, 1);
+  const nextMonthKey = nextMonth.toISOString().slice(0, 7);
+  const [
+    itemCount,
+    noteCount,
+    expensesThisMonthRows,
+    unpaidBillCount,
+    recentItems,
+    upcomingBills,
+  ] = await Promise.all([
+    countSupabaseRecords("items"),
+    countSupabaseRecords("notes"),
+    listSupabaseRecords<ExpenseRecord>("expenses", expenseMapper, {
+      filters: [
+        { column: "date", operator: "gte", value: `${currentMonth}-01` },
+        { column: "date", operator: "lt", value: `${nextMonthKey}-01` },
+      ],
+    }),
+    countSupabaseRecords("bills", [
+      { column: "status", operator: "eq", value: "unpaid" },
+    ]),
+    listSupabaseRecords<PersonalItem>("items", itemMapper, {
+      order: { column: "created_at", ascending: false },
+      limit: 3,
+    }),
+    listSupabaseRecords<MonthlyBill>("bills", billMapper, {
+      filters: [{ column: "status", operator: "eq", value: "unpaid" }],
+      order: { column: "due_date", ascending: true },
+      limit: 3,
+    }),
+  ]);
+  const expensesThisMonth = expensesThisMonthRows
     .reduce((sum, expense) => sum + expense.amount, 0);
-  const unpaidBills = bills.filter((bill) => bill.status === "unpaid");
-  const recentItems = items.slice(0, 3);
-  const upcomingBills = [...unpaidBills]
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
-    .slice(0, 3);
+  const shopBasketLabel = locale === "th" ? "ตะกร้าซื้อของ" : "Shop basket";
+  const pendingCartLabel = locale === "th" ? "รายการรอจ่าย" : "Pending cart";
   const summaryCards = [
     {
       label: "Items",
-      value: String(items.length),
+      value: String(itemCount),
       detail: t.dashboard.summary.itemsDetail,
       accent: "bg-[#4F8FAF]",
       icon: Package,
@@ -74,7 +97,7 @@ export default async function DashboardPage() {
     },
     {
       label: "Notes",
-      value: String(notes.length),
+      value: String(noteCount),
       detail: t.dashboard.summary.notesDetail,
       accent: "bg-[#D9AD4A]",
       icon: NotebookPen,
@@ -92,7 +115,7 @@ export default async function DashboardPage() {
     },
     {
       label: "Bills",
-      value: String(unpaidBills.length),
+      value: String(unpaidBillCount),
       detail: t.dashboard.summary.billsDetail,
       accent: "bg-[#5F7180]",
       icon: CalendarClock,
@@ -196,7 +219,14 @@ export default async function DashboardPage() {
                 className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#D9AD4A] px-5 text-sm font-bold text-[#0C2C5B] shadow-[0_8px_18px_rgba(217,173,74,0.14)] transition hover:-translate-y-0.5 hover:bg-[#E3BC61] sm:w-auto"
               >
                 <ShoppingCart className="size-4" aria-hidden="true" />
-                {t.dashboard.addItem}
+                {shopBasketLabel}
+              </Link>
+              <Link
+                href="/items/pending"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#D9AD4A]/45 bg-white/15 px-5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(0,0,0,0.12)] backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/25 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/25 sm:w-auto"
+              >
+                <ShoppingCart className="size-4" aria-hidden="true" />
+                {pendingCartLabel}
               </Link>
               <Link
                 href="/expenses"

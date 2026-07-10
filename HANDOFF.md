@@ -1,6 +1,6 @@
 # InventoryBox Handoff
 
-Last updated: 2026-07-08
+Last updated: 2026-07-10
 
 ## Current State
 
@@ -17,6 +17,7 @@ The app currently supports:
 - Supabase production connector for text data
 - Cloudinary production connector for item images
 - Google Apps Script / Google Sheet / Google Drive fallback connector
+- Cross-device pending shopping cart through Supabase `shopping_cart_items`
 
 Production cleanup:
 
@@ -52,6 +53,7 @@ The user already created these tables:
 
 ```txt
 items
+shopping_cart_items
 notes
 expenses
 bills
@@ -64,7 +66,10 @@ Schema and API grant migrations are now stored in:
 ```txt
 supabase/migrations/202607080001_inventorybox_schema.sql
 supabase/migrations/202607080002_inventorybox_api_grants.sql
+supabase/migrations/202607100001_shopping_cart_items.sql
 ```
+
+`shopping_cart_items` is used only for in-progress shopping. The `/items/cart` page inserts pending rows there, `/items/pending` reads and deletes pending rows, and `/api/shopping-cart/checkout` promotes all pending rows into `items` before clearing the cart.
 
 Earlier Supabase connection check found the tables, but API access failed with:
 
