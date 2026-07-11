@@ -14,6 +14,7 @@
 - Rebalanced the protected dashboard layout with a compact action strip, tighter summary cards, and a more stable desktop two-column layout.
 - Updated landing and login preview visuals to use the same dashboard icon language.
 - Improved pending cart mutation flow so delete and checkout actions refresh from the server after completing.
+- Tuned pending cart auto-refresh to poll every 10 seconds when items exist, every 30 seconds when empty, and stop while the page is hidden.
 
 ## 2026-07-10
 

@@ -58,6 +58,9 @@ const pendingCopy = {
 
 type PendingCopy = (typeof pendingCopy)[keyof typeof pendingCopy];
 
+const ACTIVE_CART_REFRESH_MS = 10_000;
+const EMPTY_CART_REFRESH_MS = 30_000;
+
 export function PendingCartPage({ locale }: PendingCartPageProps) {
   const copy = pendingCopy[locale];
   const [items, setItems] = useState<ShoppingCartItem[]>([]);
@@ -67,6 +70,7 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
   const [message, setMessage] = useState("");
   const isRequestingRef = useRef(false);
   const isMutatingRef = useRef(false);
+  const itemCountRef = useRef(0);
 
   const total = useMemo(
     () =>
@@ -87,6 +91,7 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
 
     try {
       const response = await fetchRecords<ShoppingCartItem>("/api/shopping-cart");
+      itemCountRef.current = response.data.length;
       setItems(response.data);
       setLastUpdatedAt(new Date());
     } catch {
@@ -98,32 +103,67 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
   }, []);
 
   useEffect(() => {
-    const initialRefreshId = window.setTimeout(() => {
-      void refreshItems();
-    }, 0);
+    let timeoutId: number | undefined;
+    let isStopped = false;
 
-    const intervalId = window.setInterval(() => {
-      if (document.visibilityState === "visible") {
-        void refreshItems();
+    const getNextDelay = () =>
+      itemCountRef.current > 0 ? ACTIVE_CART_REFRESH_MS : EMPTY_CART_REFRESH_MS;
+
+    const clearNextRefresh = () => {
+      if (timeoutId !== undefined) {
+        window.clearTimeout(timeoutId);
+        timeoutId = undefined;
       }
-    }, 3000);
+    };
+
+    const scheduleNextRefresh = (delay = getNextDelay()) => {
+      clearNextRefresh();
+      timeoutId = window.setTimeout(async () => {
+        if (isStopped) {
+          return;
+        }
+
+        if (document.visibilityState === "visible") {
+          await refreshItems();
+        }
+
+        if (!isStopped && document.visibilityState === "visible") {
+          scheduleNextRefresh();
+        }
+      }, delay);
+    };
+
+    const refreshNowAndSchedule = () => {
+      clearNextRefresh();
+      void refreshItems().finally(() => {
+        if (!isStopped && document.visibilityState === "visible") {
+          scheduleNextRefresh();
+        }
+      });
+    };
+
+    refreshNowAndSchedule();
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
-        void refreshItems();
+        refreshNowAndSchedule();
+      } else {
+        clearNextRefresh();
       }
     };
 
     const handleFocus = () => {
-      void refreshItems();
+      if (document.visibilityState === "visible") {
+        refreshNowAndSchedule();
+      }
     };
 
     window.addEventListener("focus", handleFocus);
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      window.clearTimeout(initialRefreshId);
-      window.clearInterval(intervalId);
+      isStopped = true;
+      clearNextRefresh();
       window.removeEventListener("focus", handleFocus);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
@@ -135,6 +175,7 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
     isMutatingRef.current = true;
 
     setItems((currentItems) => currentItems.filter((item) => item.id !== id));
+    itemCountRef.current = Math.max(0, itemCountRef.current - 1);
 
     try {
       await deleteRecord<{ id: string }>("/api/shopping-cart", id);
@@ -154,6 +195,7 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
 
     try {
       await createRecord<PersonalItem[]>("/api/shopping-cart/checkout", []);
+      itemCountRef.current = 0;
       setItems([]);
       setMessage(copy.saved);
     } catch {
