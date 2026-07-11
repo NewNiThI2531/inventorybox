@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-07-11
+
+### Added
+
+- Added code-drawn cute dashboard SVG icons for dashboard cards, landing preview, and login preview.
+- Added self-drawing loading screen animation for route transitions.
+- Added automatic pending cart refresh on `/items/pending` so another device can see new pending shopping rows without manually reloading.
+- Added visible pending cart sync status, last-updated time, and manual refresh button.
+
+### Changed
+
+- Rebalanced the protected dashboard layout with a compact action strip, tighter summary cards, and a more stable desktop two-column layout.
+- Updated landing and login preview visuals to use the same dashboard icon language.
+- Improved pending cart mutation flow so delete and checkout actions refresh from the server after completing.
+
 ## 2026-07-10
 
 ### Added

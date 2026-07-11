@@ -1,6 +1,6 @@
 # InventoryBox Handoff
 
-Last updated: 2026-07-10
+Last updated: 2026-07-11
 
 ## Current State
 
@@ -18,6 +18,9 @@ The app currently supports:
 - Cloudinary production connector for item images
 - Google Apps Script / Google Sheet / Google Drive fallback connector
 - Cross-device pending shopping cart through Supabase `shopping_cart_items`
+- Near real-time pending cart review through API polling on `/items/pending`
+- Code-drawn cute dashboard SVG icons shared by landing, login preview, and dashboard UI
+- Self-drawing route loading screen animation
 
 Production cleanup:
 
@@ -70,6 +73,8 @@ supabase/migrations/202607100001_shopping_cart_items.sql
 ```
 
 `shopping_cart_items` is used only for in-progress shopping. The `/items/cart` page inserts pending rows there, `/items/pending` reads and deletes pending rows, and `/api/shopping-cart/checkout` promotes all pending rows into `items` before clearing the cart.
+
+`/items/pending` now polls `/api/shopping-cart` every 3 seconds while the tab is visible. This keeps another device, such as an iPad, updated without manually reloading. It intentionally uses backend API polling instead of direct Supabase Realtime so the browser does not need direct table access or a separate public RLS policy.
 
 Earlier Supabase connection check found the tables, but API access failed with:
 

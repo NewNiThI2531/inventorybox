@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Plus, Save, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Plus, RefreshCw, Save, Trash2, Wifi } from "lucide-react";
 import { createRecord, deleteRecord, fetchRecords } from "../../lib/client/api";
 import type { PersonalItem } from "../../types/item";
 import type { ShoppingCartItem } from "../../types/shopping-cart";
@@ -29,6 +29,9 @@ const pendingCopy = {
     paid: "จ่ายจริง",
     regular: "ปกติ",
     noPrice: "ยังไม่มีราคา",
+    live: "อัปเดตอัตโนมัติ",
+    syncing: "กำลังอัปเดต...",
+    updated: "อัปเดตล่าสุด",
   },
   en: {
     addMore: "Add more",
@@ -47,6 +50,9 @@ const pendingCopy = {
     paid: "Paid",
     regular: "Regular",
     noPrice: "No price",
+    live: "Auto updating",
+    syncing: "Updating...",
+    updated: "Updated",
   },
 } as const;
 
@@ -56,7 +62,11 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
   const copy = pendingCopy[locale];
   const [items, setItems] = useState<ShoppingCartItem[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(true);
+  const [lastUpdatedAt, setLastUpdatedAt] = useState<Date | null>(null);
   const [message, setMessage] = useState("");
+  const isRequestingRef = useRef(false);
+  const isMutatingRef = useRef(false);
 
   const total = useMemo(
     () =>
@@ -67,38 +77,80 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
     [items]
   );
 
-  useEffect(() => {
-    let isMounted = true;
+  const refreshItems = useCallback(async () => {
+    if (isRequestingRef.current || isMutatingRef.current) {
+      return;
+    }
 
-    fetchRecords<ShoppingCartItem>("/api/shopping-cart")
-      .then((response) => {
-        if (isMounted) {
-          setItems(response.data);
-        }
-      })
-      .catch(() => undefined);
+    isRequestingRef.current = true;
+    setIsRefreshing(true);
+
+    try {
+      const response = await fetchRecords<ShoppingCartItem>("/api/shopping-cart");
+      setItems(response.data);
+      setLastUpdatedAt(new Date());
+    } catch {
+      // Keep the current list visible if a background refresh fails.
+    } finally {
+      isRequestingRef.current = false;
+      setIsRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const initialRefreshId = window.setTimeout(() => {
+      void refreshItems();
+    }, 0);
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void refreshItems();
+      }
+    }, 3000);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void refreshItems();
+      }
+    };
+
+    const handleFocus = () => {
+      void refreshItems();
+    };
+
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      isMounted = false;
+      window.clearTimeout(initialRefreshId);
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, []);
+  }, [refreshItems]);
 
   async function removeItem(id: string) {
     setMessage("");
     const previousItems = items;
+    isMutatingRef.current = true;
 
     setItems((currentItems) => currentItems.filter((item) => item.id !== id));
 
     try {
       await deleteRecord<{ id: string }>("/api/shopping-cart", id);
+      isMutatingRef.current = false;
+      await refreshItems();
     } catch {
       setItems(previousItems);
+    } finally {
+      isMutatingRef.current = false;
     }
   }
 
   async function saveAll() {
     setIsSaving(true);
     setMessage("");
+    isMutatingRef.current = true;
 
     try {
       await createRecord<PersonalItem[]>("/api/shopping-cart/checkout", []);
@@ -107,7 +159,9 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
     } catch {
       setMessage(copy.saveError);
     } finally {
+      isMutatingRef.current = false;
       setIsSaving(false);
+      await refreshItems();
     }
   }
 
@@ -123,9 +177,37 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
               <p className="mt-1 text-sm text-slate-500">
                 {copy.listDescription}
               </p>
+              <p className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-[#3381B1]">
+                <Wifi className="size-3.5" aria-hidden="true" />
+                {isRefreshing ? copy.syncing : copy.live}
+                {lastUpdatedAt ? (
+                  <span className="text-slate-400">
+                    · {copy.updated}{" "}
+                    {lastUpdatedAt.toLocaleTimeString(locale === "th" ? "th-TH" : "en-US", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      second: "2-digit",
+                    })}
+                  </span>
+                ) : null}
+              </p>
             </div>
-            <div className="inline-flex rounded-2xl bg-[#0C2C5B] px-4 py-3 text-sm font-black text-white shadow-[0_12px_28px_rgba(12,44,91,0.16)]">
-              {items.length} {copy.items}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void refreshItems()}
+                disabled={isRefreshing}
+                className="app-secondary-action inline-flex h-10 items-center justify-center gap-2 rounded-xl px-3 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <RefreshCw
+                  className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
+                {locale === "th" ? "อัปเดต" : "Refresh"}
+              </button>
+              <div className="inline-flex h-10 items-center rounded-xl bg-[#0C2C5B] px-4 text-sm font-black text-white shadow-[0_12px_28px_rgba(12,44,91,0.16)]">
+                {items.length} {copy.items}
+              </div>
             </div>
           </div>
         </div>
