@@ -9,6 +9,13 @@ import {
   updateRow,
 } from "../google/apps-script-client";
 import { isGoogleAppsScriptConfigured } from "../google/config";
+import { isNeonConfigured } from "../neon/config";
+import {
+  createNeonRecord,
+  deleteNeonRecord,
+  listNeonRecords,
+  updateNeonRecord,
+} from "../neon/records";
 import { isSupabaseConfigured } from "../supabase/config";
 import {
   createSupabaseRecord,
@@ -54,12 +61,38 @@ export function createResourceRoute<T extends { id: string }>(
 
     const backend = getDataBackend();
 
-    if (!["auto", "supabase", "google", "mock"].includes(backend)) {
+    if (!["auto", "neon", "supabase", "google", "mock"].includes(backend)) {
       return backendError(getInvalidBackendMessage());
     }
 
     if (backend === "mock") {
       return NextResponse.json(readMockData());
+    }
+
+    if (backend === "neon" && !config.supabase) {
+      return backendError("This resource does not support Neon.");
+    }
+
+    if (
+      (backend === "neon" || backend === "auto") &&
+      config.supabase &&
+      isNeonConfigured()
+    ) {
+      const records = await listNeonRecords(
+        config.supabase.table,
+        config.supabase.mapper
+      );
+
+      return NextResponse.json({
+        data: config.sort ? config.sort(records) : records,
+        source: "neon",
+      });
+    }
+
+    if (backend === "neon") {
+      return backendError(
+        "DATA_BACKEND is set to neon, but DATABASE_URL is missing."
+      );
     }
 
     if (backend === "supabase" && !config.supabase) {
@@ -133,6 +166,33 @@ export function createResourceRoute<T extends { id: string }>(
         data: prepared,
         source: "mock",
       });
+    }
+
+    if (backend === "neon" && !config.supabase) {
+      return backendError("This resource does not support Neon.");
+    }
+
+    if (
+      (backend === "neon" || backend === "auto") &&
+      config.supabase &&
+      isNeonConfigured()
+    ) {
+      const created = await createNeonRecord(
+        config.supabase.table,
+        prepared,
+        config.supabase.mapper
+      );
+
+      return NextResponse.json({
+        data: created,
+        source: "neon",
+      });
+    }
+
+    if (backend === "neon") {
+      return backendError(
+        "DATA_BACKEND is set to neon, but DATABASE_URL is missing."
+      );
     }
 
     if (backend === "supabase" && !config.supabase) {
@@ -217,6 +277,34 @@ export function createResourceRoute<T extends { id: string }>(
       });
     }
 
+    if (backend === "neon" && !config.supabase) {
+      return backendError("This resource does not support Neon.");
+    }
+
+    if (
+      (backend === "neon" || backend === "auto") &&
+      config.supabase &&
+      isNeonConfigured()
+    ) {
+      const updated = await updateNeonRecord(
+        config.supabase.table,
+        body.id,
+        patch,
+        config.supabase.mapper
+      );
+
+      return NextResponse.json({
+        data: updated,
+        source: "neon",
+      });
+    }
+
+    if (backend === "neon") {
+      return backendError(
+        "DATA_BACKEND is set to neon, but DATABASE_URL is missing."
+      );
+    }
+
     if (backend === "supabase" && !config.supabase) {
       return backendError("This resource does not support Supabase.");
     }
@@ -289,6 +377,29 @@ export function createResourceRoute<T extends { id: string }>(
         data: { id: body.id },
         source: "mock",
       });
+    }
+
+    if (backend === "neon" && !config.supabase) {
+      return backendError("This resource does not support Neon.");
+    }
+
+    if (
+      (backend === "neon" || backend === "auto") &&
+      config.supabase &&
+      isNeonConfigured()
+    ) {
+      const deleted = await deleteNeonRecord(config.supabase.table, body.id);
+
+      return NextResponse.json({
+        data: deleted,
+        source: "neon",
+      });
+    }
+
+    if (backend === "neon") {
+      return backendError(
+        "DATA_BACKEND is set to neon, but DATABASE_URL is missing."
+      );
     }
 
     if (backend === "supabase" && !config.supabase) {

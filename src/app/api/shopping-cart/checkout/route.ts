@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireApiSession } from "../../../../lib/api/auth";
 import { getDataBackend } from "../../../../lib/api/data-backend";
+import { isNeonConfigured } from "../../../../lib/neon/config";
+import {
+  createNeonRecord,
+  deleteNeonRecord,
+  listNeonRecords,
+} from "../../../../lib/neon/records";
 import { isSupabaseConfigured } from "../../../../lib/supabase/config";
 import {
   itemMapper,
@@ -30,8 +36,23 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  if ((backend === "supabase" || backend === "auto") && isSupabaseConfigured()) {
-    const pendingItems = await listSupabaseRecords<ShoppingCartItem>(
+  const shouldUseNeon =
+    (backend === "neon" || backend === "auto") && isNeonConfigured();
+  const shouldUseSupabase =
+    !shouldUseNeon &&
+    (backend === "supabase" || backend === "auto") &&
+    isSupabaseConfigured();
+
+  if (shouldUseNeon || shouldUseSupabase) {
+    const listRecords = shouldUseNeon ? listNeonRecords : listSupabaseRecords;
+    const createRecord = shouldUseNeon
+      ? createNeonRecord
+      : createSupabaseRecord;
+    const deleteRecord = shouldUseNeon
+      ? deleteNeonRecord
+      : deleteSupabaseRecord;
+
+    const pendingItems = await listRecords<ShoppingCartItem>(
       "shopping_cart_items",
       shoppingCartItemMapper
     );
@@ -39,7 +60,7 @@ export async function POST(request: NextRequest) {
 
     for (const pendingItem of pendingItems) {
       const now = new Date().toISOString();
-      const createdItem = await createSupabaseRecord<PersonalItem>(
+      const createdItem = await createRecord<PersonalItem>(
         "items",
         {
           id: `item-${Date.now()}-${createdItems.length}`,
@@ -58,20 +79,20 @@ export async function POST(request: NextRequest) {
         itemMapper
       );
 
-      await deleteSupabaseRecord("shopping_cart_items", pendingItem.id);
+      await deleteRecord("shopping_cart_items", pendingItem.id);
       createdItems.push(createdItem);
     }
 
     return NextResponse.json({
       data: createdItems,
-      source: "supabase",
+      source: shouldUseNeon ? "neon" : "supabase",
     });
   }
 
   return NextResponse.json(
     {
       message:
-        "Shopping cart checkout requires Supabase. Set DATA_BACKEND=supabase and configure Supabase environment variables.",
+        "Shopping cart checkout requires Neon or Supabase. Configure DATABASE_URL or Supabase environment variables.",
     },
     { status: 500 }
   );

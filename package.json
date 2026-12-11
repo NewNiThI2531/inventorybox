@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@supabase/supabase-js": "^2.110.1",
     "cloudinary": "^2.10.0",
     "googleapis": "^173.0.0",

@@ -1,6 +1,6 @@
 export type ApiListResponse<T> = {
   data: T[];
-  source?: "supabase" | "google" | "mock";
+  source?: "neon" | "supabase" | "google" | "mock";
 };
 
 export type ApiItemResponse<T> = {

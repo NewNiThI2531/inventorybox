@@ -14,6 +14,12 @@ import {
   type CuteDashboardIconName,
 } from "../../components/ui/cute-dashboard-icon";
 import { getServerDictionary } from "../../i18n/server";
+import { getDataBackend } from "../../lib/api/data-backend";
+import { isNeonConfigured } from "../../lib/neon/config";
+import {
+  countNeonRecords,
+  listNeonRecords,
+} from "../../lib/neon/records";
 import {
   billMapper,
   expenseMapper,
@@ -71,6 +77,12 @@ export default async function DashboardPage() {
   const nextMonth = new Date();
   nextMonth.setMonth(nextMonth.getMonth() + 1, 1);
   const nextMonthKey = nextMonth.toISOString().slice(0, 7);
+  const backend = getDataBackend();
+  const useNeon =
+    (backend === "neon" || backend === "auto") && isNeonConfigured();
+  const countRecords = useNeon ? countNeonRecords : countSupabaseRecords;
+  const listRecords = useNeon ? listNeonRecords : listSupabaseRecords;
+
   const [
     itemCount,
     noteCount,
@@ -79,22 +91,22 @@ export default async function DashboardPage() {
     recentItems,
     upcomingBills,
   ] = await Promise.all([
-    countSupabaseRecords("items"),
-    countSupabaseRecords("notes"),
-    listSupabaseRecords<ExpenseRecord>("expenses", expenseMapper, {
+    countRecords("items"),
+    countRecords("notes"),
+    listRecords<ExpenseRecord>("expenses", expenseMapper, {
       filters: [
         { column: "date", operator: "gte", value: `${currentMonth}-01` },
         { column: "date", operator: "lt", value: `${nextMonthKey}-01` },
       ],
     }),
-    countSupabaseRecords("bills", [
+    countRecords("bills", [
       { column: "status", operator: "eq", value: "unpaid" },
     ]),
-    listSupabaseRecords<PersonalItem>("items", itemMapper, {
+    listRecords<PersonalItem>("items", itemMapper, {
       order: { column: "created_at", ascending: false },
       limit: 3,
     }),
-    listSupabaseRecords<MonthlyBill>("bills", billMapper, {
+    listRecords<MonthlyBill>("bills", billMapper, {
       filters: [{ column: "status", operator: "eq", value: "unpaid" }],
       order: { column: "due_date", ascending: true },
       limit: 3,

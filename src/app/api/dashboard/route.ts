@@ -11,6 +11,11 @@ import {
 } from "../../../lib/api/data-backend";
 import { listRows } from "../../../lib/google/apps-script-client";
 import { isGoogleAppsScriptConfigured } from "../../../lib/google/config";
+import { isNeonConfigured } from "../../../lib/neon/config";
+import {
+  countNeonRecords,
+  listNeonRecords,
+} from "../../../lib/neon/records";
 import { isSupabaseConfigured } from "../../../lib/supabase/config";
 import { expenseMapper, runningMapper } from "../../../lib/supabase/mappers";
 import {
@@ -54,6 +59,15 @@ export async function GET(request: NextRequest) {
     { status: 500 }
   );
 
+  if (backend === "neon" && !isNeonConfigured()) {
+    return NextResponse.json(
+      {
+        message: "DATA_BACKEND is set to neon, but DATABASE_URL is missing.",
+      },
+      { status: 500 }
+    );
+  }
+
   if (backend === "supabase" && !isSupabaseConfigured()) {
     return missingSupabaseResponse;
   }
@@ -62,9 +76,14 @@ export async function GET(request: NextRequest) {
     return missingGoogleResponse;
   }
 
+  const shouldUseNeon =
+    (backend === "neon" || backend === "auto") && isNeonConfigured();
   const shouldUseSupabase =
-    (backend === "supabase" || backend === "auto") && isSupabaseConfigured();
+    !shouldUseNeon &&
+    (backend === "supabase" || backend === "auto") &&
+    isSupabaseConfigured();
   const shouldUseGoogle =
+    !shouldUseNeon &&
     !shouldUseSupabase &&
     (backend === "google" || backend === "auto") &&
     isGoogleAppsScriptConfigured();
@@ -77,20 +96,25 @@ export async function GET(request: NextRequest) {
 
   const nextMonthKey = nextMonth.toISOString().slice(0, 7);
 
-  if (shouldUseSupabase) {
+  if (shouldUseNeon || shouldUseSupabase) {
+    const countRecords = shouldUseNeon
+      ? countNeonRecords
+      : countSupabaseRecords;
+    const listRecords = shouldUseNeon ? listNeonRecords : listSupabaseRecords;
+
     const [items, notes, expenses, unpaidBills, running] = await Promise.all([
-      countSupabaseRecords("items"),
-      countSupabaseRecords("notes"),
-      listSupabaseRecords<ExpenseRecord>("expenses", expenseMapper, {
+      countRecords("items"),
+      countRecords("notes"),
+      listRecords<ExpenseRecord>("expenses", expenseMapper, {
         filters: [
           { column: "date", operator: "gte", value: `${currentMonth}-01` },
           { column: "date", operator: "lt", value: `${nextMonthKey}-01` },
         ],
       }),
-      countSupabaseRecords("bills", [
+      countRecords("bills", [
         { column: "status", operator: "eq", value: "unpaid" },
       ]),
-      listSupabaseRecords<RunningRecord>("running_records", runningMapper, {
+      listRecords<RunningRecord>("running_records", runningMapper, {
         filters: [
           { column: "date", operator: "gte", value: `${currentYear}-01-01` },
           {
@@ -116,7 +140,7 @@ export async function GET(request: NextRequest) {
           0
         ),
       },
-      source: "supabase",
+      source: shouldUseNeon ? "neon" : "supabase",
     });
   }
 

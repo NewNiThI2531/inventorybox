@@ -1,10 +1,23 @@
-export type DataBackend = "auto" | "supabase" | "google" | "mock";
+import { isNeonConfigured } from "../neon/config";
+
+export type DataBackend = "auto" | "neon" | "supabase" | "google" | "mock";
 export type RequestedDataBackend = DataBackend | "invalid";
 
-const allowedBackends: DataBackend[] = ["auto", "supabase", "google", "mock"];
+const allowedBackends: DataBackend[] = [
+  "auto",
+  "neon",
+  "supabase",
+  "google",
+  "mock",
+];
 
 export function getDataBackend(): RequestedDataBackend {
-  const defaultBackend = process.env.NODE_ENV === "production" ? "supabase" : "auto";
+  const defaultBackend =
+    process.env.NODE_ENV === "production"
+      ? isNeonConfigured()
+        ? "neon"
+        : "supabase"
+      : "auto";
   const value = (process.env.DATA_BACKEND || defaultBackend).toLowerCase();
 
   if (allowedBackends.includes(value as DataBackend)) {
