@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
+import { ChartPie, Sparkles } from "lucide-react";
+import {
+  ChangeEvent,
+  FormEvent,
+  type CSSProperties,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import {
   createRecord,
   deleteRecord,
@@ -448,11 +456,12 @@ export function ItemsManager({ initialItems, locale }: ItemsManagerProps) {
 
   return (
     <>
-      <div className="grid gap-6 xl:grid-cols-[320px_1fr]">
-        <section className="grid gap-6">
+      <div className="grid items-start gap-6 xl:grid-cols-[320px_1fr]">
+        <section className="grid content-start gap-6">
           <CategoryDonutChart
             totalItems={summary.totalItems}
             categoryTotals={summary.categoryTotals}
+            locale={locale}
           />
 
           <div className="rounded-xl border border-[#D8E2EA] bg-[#FAFCFE] p-5 shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
@@ -552,63 +561,196 @@ export function ItemsManager({ initialItems, locale }: ItemsManagerProps) {
 function CategoryDonutChart({
   totalItems,
   categoryTotals,
+  locale,
 }: {
   totalItems: number;
   categoryTotals: { category: string; color: string; count: number }[];
+  locale: "th" | "en";
 }) {
-  const gradientData = categoryTotals.reduce(
-    (data, item) => {
-      const start = data.currentPercent;
-      const end = start + (item.count / Math.max(totalItems, 1)) * 100;
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const categoryLabels = itemOptionLabels[locale].categories as Record<
+    string,
+    string
+  >;
+  const copy =
+    locale === "th"
+      ? {
+          eyebrow: "ภาพรวมคลังของใช้",
+          title: "สัดส่วนตามหมวดหมู่",
+          description: "ดูว่าของใช้ส่วนใหญ่อยู่ในหมวดไหน",
+          itemUnit: "รายการ",
+          empty: "ยังไม่มีข้อมูลหมวดหมู่",
+        }
+      : {
+          eyebrow: "Inventory overview",
+          title: "Items by category",
+          description: "See where most of your saved items belong.",
+          itemUnit: "items",
+          empty: "No category data yet",
+        };
 
-      return {
-        currentPercent: end,
-        stops: [...data.stops, `${item.color} ${start}% ${end}%`],
-      };
-    },
-    { currentPercent: 0, stops: [] as string[] }
-  );
+  const segments = categoryTotals.reduce<
+    Array<
+      (typeof categoryTotals)[number] & {
+        index: number;
+        percentage: number;
+        offset: number;
+        label: string;
+      }
+    >
+  >((result, item, index) => {
+    const percentage = (item.count / Math.max(totalItems, 1)) * 100;
+    const previous = result.at(-1);
+    const offset = previous ? previous.offset + previous.percentage : 0;
 
-  const chartBackground =
-    gradientData.stops.length > 0
-      ? `conic-gradient(${gradientData.stops.join(", ")})`
-      : "#e2e8f0";
+    return [
+      ...result,
+      {
+        ...item,
+        index,
+        percentage,
+        offset,
+        label: categoryLabels[item.category] || item.category,
+      },
+    ];
+  }, []);
 
   return (
-    <section className="rounded-xl border border-[#D8E2EA] bg-[#FAFCFE] p-5 shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
-      <div>
-        <h2 className="text-lg font-bold text-slate-950">Category overview</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          สัดส่วนจำนวนของแยกตามหมวดหมู่
-        </p>
+    <section className="app-panel category-dashboard rounded-2xl p-5">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[#3381B1]">
+            <Sparkles className="size-4" aria-hidden="true" />
+            <span>{copy.eyebrow}</span>
+          </div>
+          <h2 className="mt-2 text-xl font-bold text-slate-950">{copy.title}</h2>
+          <p className="mt-1 text-sm leading-6 text-slate-500">
+            {copy.description}
+          </p>
+        </div>
+        <span className="category-dashboard-icon grid size-10 shrink-0 place-items-center rounded-xl text-[#0C2C5B]">
+          <ChartPie className="size-5" aria-hidden="true" />
+        </span>
       </div>
 
-      <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row xl:flex-col">
-        <div
-          className="grid size-44 shrink-0 place-items-center rounded-full"
-          style={{ background: chartBackground }}
-        >
-          <div className="grid size-28 place-items-center rounded-full bg-white text-center shadow-sm">
+      <div className="mt-6 grid items-center gap-6 sm:grid-cols-[180px_1fr] xl:grid-cols-1">
+        <div className="relative mx-auto grid size-44 place-items-center">
+          <div className="category-chart-glow absolute inset-5 rounded-full" />
+          <svg
+            viewBox="0 0 128 128"
+            className="relative size-44 -rotate-90 overflow-visible"
+            role="img"
+            aria-label={`${copy.title}: ${totalItems} ${copy.itemUnit}`}
+          >
+            <circle
+              cx="64"
+              cy="64"
+              r="52"
+              pathLength="100"
+              fill="none"
+              stroke="rgba(148, 163, 184, 0.16)"
+              strokeWidth="11"
+            />
+            {segments.map((item) => {
+              const isDimmed =
+                activeCategory !== null && activeCategory !== item.category;
+
+              return (
+                <circle
+                  key={item.category}
+                  cx="64"
+                  cy="64"
+                  r="52"
+                  pathLength="100"
+                  fill="none"
+                  stroke={item.color}
+                  strokeWidth={activeCategory === item.category ? 13 : 11}
+                  strokeLinecap="round"
+                  className="category-ring-segment"
+                  style={
+                    {
+                      "--segment-length": item.percentage,
+                      "--segment-gap": 100 - item.percentage,
+                      "--segment-offset": -item.offset,
+                      "--segment-delay": `${item.index * 110}ms`,
+                      opacity: isDimmed ? 0.2 : 1,
+                      filter:
+                        activeCategory === item.category
+                          ? `drop-shadow(0 0 7px ${item.color})`
+                          : undefined,
+                    } as CSSProperties
+                  }
+                />
+              );
+            })}
+          </svg>
+
+          <div className="category-chart-center absolute grid size-25 place-items-center rounded-full text-center">
             <div>
-              <p className="text-3xl font-bold text-slate-950">{totalItems}</p>
-              <p className="text-xs font-medium text-slate-500">items</p>
+              <p className="text-3xl font-black tabular-nums text-slate-950">
+                {totalItems}
+              </p>
+              <p className="mt-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-500">
+                {copy.itemUnit}
+              </p>
             </div>
           </div>
         </div>
 
-        <div className="grid w-full gap-3">
-          {categoryTotals.map((item) => (
-            <div key={item.category} className="flex items-center gap-3">
-              <span
-                className="size-3 rounded-full"
-                style={{ backgroundColor: item.color }}
-              />
-              <p className="flex-1 text-sm font-medium text-slate-700">
-                {item.category}
-              </p>
-              <p className="text-sm font-bold text-slate-950">{item.count}</p>
+        <div className="grid w-full gap-2.5">
+          {segments.length > 0 ? (
+            segments.map((item) => {
+              const isActive = activeCategory === item.category;
+
+              return (
+                <button
+                  key={item.category}
+                  type="button"
+                  onClick={() =>
+                    setActiveCategory(isActive ? null : item.category)
+                  }
+                  onMouseEnter={() => setActiveCategory(item.category)}
+                  onMouseLeave={() => setActiveCategory(null)}
+                  className={`category-legend-row group rounded-xl px-3 py-2.5 text-left transition ${
+                    isActive ? "category-legend-row-active" : ""
+                  }`}
+                  aria-pressed={isActive}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span
+                      className="size-2.5 shrink-0 rounded-full shadow-[0_0_0_4px_rgba(255,255,255,0.45)]"
+                      style={{ backgroundColor: item.color }}
+                    />
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-700">
+                      {item.label}
+                    </span>
+                    <span className="text-sm font-black tabular-nums text-slate-950">
+                      {item.count}
+                    </span>
+                    <span className="w-10 text-right text-xs font-semibold tabular-nums text-slate-500">
+                      {Math.round(item.percentage)}%
+                    </span>
+                  </span>
+                  <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-slate-200/60">
+                    <span
+                      className="category-progress block h-full rounded-full"
+                      style={
+                        {
+                          backgroundColor: item.color,
+                          "--category-scale": item.percentage / 100,
+                          "--category-delay": `${260 + item.index * 100}ms`,
+                        } as CSSProperties
+                      }
+                    />
+                  </span>
+                </button>
+              );
+            })
+          ) : (
+            <div className="category-empty-state rounded-xl px-4 py-5 text-center text-sm font-semibold text-slate-500">
+              {copy.empty}
             </div>
-          ))}
+          )}
         </div>
       </div>
     </section>

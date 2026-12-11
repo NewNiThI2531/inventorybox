@@ -4,12 +4,9 @@ export default function Loading() {
       <div className="grid min-h-svh place-items-center px-4 py-10">
         <section
           aria-label="Loading InventoryBox"
-          className="app-panel relative w-full max-w-md overflow-hidden rounded-3xl px-6 py-8 text-center sm:px-8"
+          className="app-panel relative w-full max-w-md overflow-hidden rounded-xl px-6 py-8 text-center sm:px-8"
         >
-          <div className="pointer-events-none absolute -right-16 -top-16 size-36 rounded-full bg-[#3381B1]/15 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-14 -left-16 size-36 rounded-full bg-[#F3BC3C]/20 blur-3xl" />
-
-          <div className="relative mx-auto grid size-28 place-items-center rounded-3xl border border-[#D8E2EA] bg-[linear-gradient(145deg,#F8FCFE,#E8F3F8)] shadow-[0_20px_46px_rgba(12,44,91,0.12)]">
+          <div className="relative mx-auto grid size-24 place-items-center rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-soft)]">
             <svg
               viewBox="0 0 120 120"
               role="img"
@@ -55,10 +52,10 @@ export default function Loading() {
           </div>
 
           <div className="relative mt-6">
-            <p className="text-base font-black text-slate-950">
+            <p className="text-base font-bold text-[var(--app-text)]">
               Loading InventoryBox
             </p>
-            <p className="mt-1 text-sm font-semibold text-slate-500">
+            <p className="mt-1 text-sm text-[var(--app-muted)]">
               Preparing your dashboard
             </p>
           </div>
@@ -67,7 +64,7 @@ export default function Loading() {
             {[0, 1, 2].map((item) => (
               <span
                 key={item}
-                className="loading-dot block size-2.5 rounded-full bg-[#3381B1]"
+                className="loading-dot block size-2 rounded-full bg-[var(--app-primary)]"
                 style={{ animationDelay: `${item * 140}ms` }}
               />
             ))}

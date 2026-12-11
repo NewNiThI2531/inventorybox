@@ -12,11 +12,9 @@ export default async function LoginPage() {
 
   return (
     <main className="app-page relative overflow-hidden">
-      <div className="pointer-events-none absolute -left-24 top-10 size-72 rounded-full bg-[#3381B1]/10 blur-3xl" />
-      <div className="pointer-events-none absolute -right-24 bottom-10 size-80 rounded-full bg-[#0C2C5B]/5 blur-3xl" />
       {/* Desktop: preview panel on the left, login form on the right. */}
       <div className="relative grid min-h-svh lg:grid-cols-[1.05fr_0.95fr]">
-        <LoginPreviewPanel />
+        <LoginPreviewPanel labels={t.login} locale={locale} />
 
         {/* Mobile and desktop: centered login card. */}
         <section className="flex min-h-svh items-center justify-center px-4 py-6 sm:px-8 sm:py-10">
@@ -24,7 +22,7 @@ export default async function LoginPage() {
             <div className="flex items-center justify-between gap-3">
               <Link
                 href="/"
-                className="app-button-secondary inline-flex w-fit items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold shadow-sm transition hover:-translate-y-0.5"
+                className="app-button-secondary inline-flex w-fit items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold transition"
               >
                 <ArrowLeft className="size-4" aria-hidden="true" />
                 {t.common.backToHome}

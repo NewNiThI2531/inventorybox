@@ -197,16 +197,16 @@ export default async function DashboardPage() {
     <main className="app-page">
       <div className="app-shell">
         {/* Top navigation */}
-        <header className="app-panel flex flex-col gap-4 rounded-2xl px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <header className="app-panel flex flex-col gap-4 rounded-xl px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div className="flex items-center gap-3">
-            <div className="cute-icon grid size-10 shrink-0 place-items-center rounded-lg bg-[#0C2C5B] text-sm font-black text-white shadow-sm">
+            <div className="grid size-9 shrink-0 place-items-center rounded-md bg-[#1A477A] text-xs font-black tracking-wide text-white">
               IB
             </div>
             <div>
-              <p className="text-sm font-semibold text-slate-950">
+              <p className="text-sm font-semibold text-[var(--app-text)]">
                 {t.app.name}
               </p>
-              <p className="text-xs text-slate-500">{t.app.tagline}</p>
+              <p className="text-xs text-[var(--app-muted)]">{t.app.tagline}</p>
             </div>
           </div>
 
@@ -215,7 +215,7 @@ export default async function DashboardPage() {
             <ThemeToggle />
             <Link
               href="/settings"
-              className="app-secondary-action inline-flex h-10 items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5"
+              className="app-secondary-action inline-flex h-10 items-center gap-2 rounded-md px-3.5 py-2 text-sm font-semibold transition"
             >
               <Settings className="size-4" aria-hidden="true" />
               {t.common.settings}
@@ -228,15 +228,15 @@ export default async function DashboardPage() {
         </header>
 
         {/* Primary actions */}
-        <section className="app-panel grid gap-4 rounded-2xl p-4 sm:grid-cols-[1fr_auto] sm:items-center sm:p-5">
+        <section className="app-panel grid gap-4 rounded-xl p-4 sm:grid-cols-[1fr_auto] sm:items-center sm:p-5">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--app-secondary)]">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--app-accent)]">
               InventoryBox
             </p>
-            <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
+            <h1 className="mt-1 text-xl font-bold tracking-tight text-[var(--app-text)] sm:text-2xl">
               {locale === "th" ? "แดชบอร์ดของวันนี้" : "Today dashboard"}
             </h1>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--app-muted)]">
               {locale === "th"
                 ? "เปิดตะกร้าซื้อของ รายการรอจ่าย และรายจ่ายได้จากจุดเดียว"
                 : "Open your shopping basket, pending cart, and expenses from one place."}
@@ -246,23 +246,23 @@ export default async function DashboardPage() {
           <div className="grid gap-2 sm:grid-cols-3">
             <Link
               href="/items/cart"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#D9AD4A] px-4 text-sm font-bold text-[#0C2C5B] shadow-[0_10px_24px_rgba(217,173,74,0.18)] transition hover:-translate-y-0.5 hover:bg-[#E3BC61]"
+              className="app-button-primary inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition"
             >
-              <ShoppingCart className="size-4 drop-shadow-sm" aria-hidden="true" />
+              <ShoppingCart className="size-4" aria-hidden="true" />
               {shopBasketLabel}
             </Link>
             <Link
               href="/items/pending"
-              className="app-secondary-action inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition hover:-translate-y-0.5"
+              className="app-secondary-action inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition"
             >
-              <ShoppingCart className="size-4 drop-shadow-sm" aria-hidden="true" />
+              <ShoppingCart className="size-4" aria-hidden="true" />
               {pendingCartLabel}
             </Link>
             <Link
               href="/expenses"
-              className="app-secondary-action inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition hover:-translate-y-0.5"
+              className="app-secondary-action inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition"
             >
-              <Receipt className="size-4 drop-shadow-sm" aria-hidden="true" />
+              <Receipt className="size-4" aria-hidden="true" />
               Expenses
             </Link>
           </div>
@@ -273,26 +273,26 @@ export default async function DashboardPage() {
           {summaryCards.map((card) => (
             <div
               key={card.label}
-              className={`rounded-xl border p-3 shadow-[0_8px_18px_rgba(12,44,91,0.07)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(12,44,91,0.12)] sm:p-4 ${card.cardTone}`}
+              className={`rounded-lg border p-3.5 transition sm:p-4 ${card.cardTone}`}
             >
               <div className="flex items-center justify-between gap-1.5 sm:gap-4">
                 <div
-                  className={`cute-icon cute-icon-small grid size-8 place-items-center rounded-xl sm:size-10 ${card.iconTone}`}
+                  className={`cute-icon cute-icon-small grid size-8 place-items-center rounded-md sm:size-9 ${card.iconTone}`}
                 >
                   <CuteDashboardIcon
                     name={card.iconName}
-                    className="relative z-10 size-7 sm:size-9"
+                    className="relative z-10 size-6 sm:size-7"
                   />
                 </div>
-                <span className={`size-1.5 rounded-full sm:size-2.5 ${card.accent}`} />
+                <span className={`size-2 rounded-full ${card.accent}`} />
               </div>
-              <p className="mt-1.5 text-[10px] font-semibold leading-tight text-slate-500 sm:mt-3 sm:text-xs lg:text-sm">
+              <p className="mt-2 text-[11px] font-semibold leading-tight text-[var(--app-muted)] sm:mt-3 sm:text-xs">
                 {card.label}
               </p>
-              <p className="mt-0.5 text-lg font-bold tracking-tight text-slate-950 sm:mt-2 sm:text-2xl">
+              <p className="mt-1 text-lg font-bold tracking-tight tabular-nums text-[var(--app-text)] sm:mt-1.5 sm:text-2xl">
                 {card.value}
               </p>
-              <p className="mt-0.5 line-clamp-1 text-[10px] leading-3 text-slate-500 sm:mt-1.5 sm:line-clamp-1 sm:text-xs sm:leading-4 lg:text-sm">
+              <p className="mt-1 line-clamp-1 text-[11px] leading-4 text-[var(--app-muted)] sm:text-xs">
                 {card.detail}
               </p>
             </div>
@@ -301,40 +301,40 @@ export default async function DashboardPage() {
 
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
           {/* Main content */}
-          <section className="grid gap-6">
-            <div className="app-panel rounded-2xl p-4 sm:p-5">
+          <section className="grid gap-5">
+            <div className="app-panel rounded-xl p-4 sm:p-5">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-950">
+                  <h2 className="text-lg font-bold text-[var(--app-text)]">
                     {t.dashboard.quickAccess}
                   </h2>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-0.5 text-sm text-[var(--app-muted)]">
                     {t.dashboard.quickAccessDescription}
                   </p>
                 </div>
               </div>
 
-              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {quickLinks.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`group rounded-2xl border p-4 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(12,44,91,0.12)] ${link.cardTone}`}
+                    className={`group rounded-lg border p-3.5 transition ${link.cardTone}`}
                   >
                     <div className="flex items-center gap-3">
                       <div
-                        className={`cute-icon grid size-12 shrink-0 place-items-center rounded-2xl ring-1 ring-[#C8DCEB] transition group-hover:-rotate-3 group-hover:scale-105 ${link.tone}`}
+                        className={`cute-icon grid size-11 shrink-0 place-items-center rounded-md ${link.tone}`}
                       >
                         <CuteDashboardIcon
                           name={link.iconName}
-                          className="relative z-10 size-10"
+                          className="relative z-10 size-8"
                         />
                       </div>
                       <div className="min-w-0">
-                        <p className="font-semibold text-slate-950">
+                        <p className="font-semibold text-[var(--app-text)]">
                           {link.label}
                         </p>
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-0.5 text-xs text-[var(--app-muted)] sm:text-sm">
                           {link.description}
                         </p>
                       </div>
@@ -344,33 +344,33 @@ export default async function DashboardPage() {
               </div>
             </div>
 
-            <div className="app-panel rounded-2xl p-4 sm:p-5">
-              <h2 className="inline-flex items-center gap-2 text-lg font-bold text-slate-950">
-                <span className="cute-icon cute-icon-small tone-icon-blue grid size-8 place-items-center rounded-xl">
+            <div className="app-panel rounded-xl p-4 sm:p-5">
+              <h2 className="inline-flex items-center gap-2 text-lg font-bold text-[var(--app-text)]">
+                <span className="cute-icon cute-icon-small tone-icon-blue grid size-8 place-items-center rounded-md">
                   <Package
-                    className="relative z-10 size-4 text-[#3381B1]"
+                    className="relative z-10 size-4"
                     aria-hidden="true"
                   />
                 </span>
                 {t.dashboard.recentItems}
               </h2>
 
-              <div className="mt-4 divide-y divide-slate-100">
+              <div className="mt-4 divide-y divide-[var(--app-border)]">
                 {recentItems.length > 0 ? (
                   recentItems.map((item) => (
                     <div
                       key={item.id}
-                      className="grid gap-2 py-4 sm:grid-cols-[1fr_140px_140px] sm:items-center"
+                      className="grid gap-2 py-3.5 sm:grid-cols-[1fr_140px_140px] sm:items-center"
                     >
-                      <p className="font-medium text-slate-950">{item.name}</p>
-                      <p className="text-sm text-slate-500">{item.category}</p>
-                      <p className="text-sm font-medium text-slate-700">
+                      <p className="font-medium text-[var(--app-text)]">{item.name}</p>
+                      <p className="text-sm text-[var(--app-muted)]">{item.category}</p>
+                      <p className="text-sm font-medium text-[var(--app-muted)]">
                         {item.status}
                       </p>
                     </div>
                   ))
                 ) : (
-                  <div className="rounded-xl border border-dashed border-[var(--app-border)] bg-[var(--app-surface-soft)] p-4 text-sm text-slate-500">
+                  <div className="rounded-lg border border-dashed border-[var(--app-border)] bg-[var(--app-surface-soft)] p-4 text-sm text-[var(--app-muted)]">
                     {locale === "th"
                       ? "ยังไม่มีข้อมูลของใช้ เพิ่มรายการแรกได้จากหน้า Items"
                       : "No items yet. Add your first item from the Items page."}
@@ -382,41 +382,41 @@ export default async function DashboardPage() {
 
           {/* Side content */}
           <aside className="grid content-start gap-5">
-            <div className="app-panel rounded-2xl p-4 sm:p-5">
-              <h2 className="inline-flex items-center gap-2 text-lg font-bold text-slate-950">
-                <span className="cute-icon cute-icon-small tone-icon-orange grid size-8 place-items-center rounded-xl">
+            <div className="app-panel rounded-xl p-4 sm:p-5">
+              <h2 className="inline-flex items-center gap-2 text-lg font-bold text-[var(--app-text)]">
+                <span className="cute-icon cute-icon-small tone-icon-orange grid size-8 place-items-center rounded-md">
                   <CalendarClock
-                    className="relative z-10 size-4 text-[#F18846]"
+                    className="relative z-10 size-4"
                     aria-hidden="true"
                   />
                 </span>
                 {t.dashboard.upcomingBills}
               </h2>
 
-              <div className="mt-4 grid gap-3">
+              <div className="mt-4 grid gap-2.5">
                 {upcomingBills.length > 0 ? (
                   upcomingBills.map((bill) => (
                     <div
                       key={bill.id}
-                      className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-soft)] p-4"
+                      className="rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-soft)] p-3.5"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="font-semibold text-slate-950">
+                          <p className="font-semibold text-[var(--app-text)]">
                             {bill.name}
                           </p>
-                          <p className="mt-1 text-sm text-slate-500">
+                          <p className="mt-1 text-xs text-[var(--app-muted)] sm:text-sm">
                             Due {formatDueDate(bill.dueDate)}
                           </p>
                         </div>
-                        <p className="text-sm font-bold text-slate-950">
+                        <p className="text-sm font-bold tabular-nums text-[var(--app-accent)]">
                           {formatCurrency(bill.amount)} THB
                         </p>
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="rounded-xl border border-dashed border-[var(--app-border)] bg-[var(--app-surface-soft)] p-4 text-sm text-slate-500">
+                  <div className="rounded-lg border border-dashed border-[var(--app-border)] bg-[var(--app-surface-soft)] p-4 text-sm text-[var(--app-muted)]">
                     {locale === "th"
                       ? "ยังไม่มีบิลที่ต้องจ่าย"
                       : "No unpaid bills yet."}

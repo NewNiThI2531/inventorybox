@@ -22,7 +22,7 @@ export const dictionaries = {
     login: {
       privateWorkspace: "พื้นที่ส่วนตัว",
       privateAccess: "Private access",
-      heading: "จัดการข้อมูลส่วนตัวในที่เดียว",
+      heading: "จัดการของใช้ง่ายในที่เดียว",
       title: "เข้าสู่ระบบ",
       description: "เข้าสู่ InventoryBox ด้วยรหัสผ่านส่วนตัวของคุณ",
       password: "รหัสผ่าน",
@@ -32,12 +32,14 @@ export const dictionaries = {
       hidePassword: "ซ่อน",
       submitting: "กำลังเข้าสู่ระบบ...",
       protectedNote: "ข้อมูลของคุณถูกป้องกันด้วยรหัสผ่านส่วนตัว",
+      forgotPasswordToggle: "ลืมรหัสผ่านหรือเข้าไม่ได้?",
+      forgotPasswordHint:
+        "InventoryBox ใช้รหัสผ่านจากตัวแปร APP_PASSWORD ในไฟล์ .env.local (เครื่องนี้) และใน Vercel Environment Variables (ออนไลน์) หากต้องการเปลี่ยนใหม่ สามารถอัปเดตค่า APP_PASSWORD แล้ว deploy ใหม่ได้ทันที",
       connectError: "ไม่สามารถเชื่อมต่อระบบ Login ได้",
       invalidPassword: "รหัสผ่านไม่ถูกต้อง",
       missingPassword: "ยังไม่ได้ตั้งค่า APP_PASSWORD",
-      previewTitle: "จัดการของใช้ โน้ต รายจ่าย และบิลรายเดือนในที่เดียว",
-      previewDescription:
-        "หน้า dashboard ส่วนตัวสำหรับเปิดใช้งานออนไลน์จากที่ไหนก็ได้ พร้อม Supabase และ Cloudinary สำหรับข้อมูลใช้งานจริง",
+      previewTitle: "จัดการของใช้\nง่ายในที่เดียว",
+      previewDescription: "",
     },
     dashboard: {
       today: "วันนี้ใน InventoryBox",
@@ -107,6 +109,59 @@ export const dictionaries = {
         },
       },
     },
+    status: {
+      actions: {
+        tryAgain: "ลองใหม่อีกครั้ง",
+        backToHome: "กลับหน้าแรก",
+        signIn: "เข้าสู่ระบบ",
+        openDashboard: "ไปที่ Dashboard",
+        goBack: "ย้อนกลับ",
+      },
+      meta: {
+        referenceCode: "รหัสอ้างอิง",
+        lastUpdated: "อัปเดตล่าสุด",
+        serviceState: "สถานะระบบ",
+        maintenanceNote: "ระบบจะกลับมาให้บริการตามปกติโดยเร็วที่สุด ขออภัยในความไม่สะดวก",
+      },
+      codes: {
+        400: {
+          badge: "Bad Request",
+          title: "คำขอไม่ถูกต้อง",
+          description:
+            "ข้อมูลหรือลิงก์ที่ส่งเข้ามาไม่สมบูรณ์ กรุณาตรวจสอบอีกครั้งแล้วลองใหม่",
+        },
+        401: {
+          badge: "Unauthorized",
+          title: "กรุณาเข้าสู่ระบบก่อนใช้งาน",
+          description:
+            "หน้านี้เป็นพื้นที่ส่วนตัวของ InventoryBox กรุณาเข้าสู่ระบบด้วยรหัสผ่านของคุณเพื่อดำเนินการต่อ",
+        },
+        403: {
+          badge: "Forbidden",
+          title: "ไม่มีสิทธิ์เข้าถึงหน้านี้",
+          description:
+            "บัญชีหรือเซสชันปัจจุบันของคุณไม่มีสิทธิ์เปิดดูข้อมูลในส่วนนี้ กรุณาเข้าสู่ระบบใหม่หรือกลับหน้าแรก",
+        },
+        404: {
+          badge: "Not Found",
+          title: "ไม่พบหน้าที่คุณต้องการ",
+          description:
+            "หน้านี้อาจถูกย้าย ลบออก หรือลิงก์อาจไม่ถูกต้อง ลองกลับไปที่หน้าแรกหรือเปิด Dashboard ของคุณ",
+        },
+        500: {
+          badge: "Internal Server Error",
+          title: "เกิดข้อผิดพลาดในระบบ",
+          description:
+            "ระบบไม่สามารถประมวลผลคำขอของคุณได้ในขณะนี้ กรุณาลองใหม่อีกครั้งในอีกสักครู่",
+        },
+        503: {
+          badge: "Maintenance Mode",
+          title: "ระบบกำลังปิดปรับปรุงชั่วคราว",
+          description:
+            "InventoryBox อยู่ระหว่างการบำรุงรักษาและอัปเดตระบบชั่วคราว กรุณารอสักครู่แล้วกดลองใหม่อีกครั้ง",
+        },
+      },
+    },
   },
   en: {
     common: {
@@ -125,7 +180,7 @@ export const dictionaries = {
     login: {
       privateWorkspace: "Private workspace",
       privateAccess: "Private access",
-      heading: "Manage your personal data in one place",
+      heading: "Manage your items in one place",
       title: "Login",
       description: "Access InventoryBox with your personal password.",
       password: "Password",
@@ -135,12 +190,14 @@ export const dictionaries = {
       hidePassword: "Hide",
       submitting: "Signing in...",
       protectedNote: "Your inventory data stays protected with your personal password.",
+      forgotPasswordToggle: "Forgot password or can't sign in?",
+      forgotPasswordHint:
+        "InventoryBox uses the APP_PASSWORD environment variable in .env.local (local) and Vercel Environment Variables (production). Update APP_PASSWORD and redeploy anytime to reset it.",
       connectError: "Could not connect to the login system.",
       invalidPassword: "Invalid password",
       missingPassword: "APP_PASSWORD is not configured",
-      previewTitle: "Manage items, notes, expenses, and monthly bills in one place",
-      previewDescription:
-        "A private dashboard you can open online from anywhere, backed by Supabase and Cloudinary for production use.",
+      previewTitle: "Manage your items.\nAll in one place.",
+      previewDescription: "",
     },
     dashboard: {
       today: "Today in InventoryBox",
@@ -207,6 +264,59 @@ export const dictionaries = {
         bills: {
           title: "Monthly bills",
           text: "Track recurring bills, expenses, and upcoming due dates.",
+        },
+      },
+    },
+    status: {
+      actions: {
+        tryAgain: "Try Again",
+        backToHome: "Back to Home",
+        signIn: "Sign In",
+        openDashboard: "Open Dashboard",
+        goBack: "Go Back",
+      },
+      meta: {
+        referenceCode: "Reference ID",
+        lastUpdated: "Last updated",
+        serviceState: "Runtime state",
+        maintenanceNote: "We will be back online shortly. Thank you for your patience.",
+      },
+      codes: {
+        400: {
+          badge: "Bad Request",
+          title: "Invalid request",
+          description:
+            "The request could not be understood or is missing required parameters. Please check the link and try again.",
+        },
+        401: {
+          badge: "Unauthorized",
+          title: "Sign in required",
+          description:
+            "This section of InventoryBox is private. Sign in with your personal password to continue.",
+        },
+        403: {
+          badge: "Forbidden",
+          title: "Access denied",
+          description:
+            "Your current session does not have permission to view this page. Sign in again or return to the home page.",
+        },
+        404: {
+          badge: "Not Found",
+          title: "Page not found",
+          description:
+            "The page you are looking for may have been moved, removed, or does not exist.",
+        },
+        500: {
+          badge: "Internal Server Error",
+          title: "Something went wrong",
+          description:
+            "An unexpected error occurred while loading this page. Please try again in a moment.",
+        },
+        503: {
+          badge: "Maintenance Mode",
+          title: "Temporarily under maintenance",
+          description:
+            "InventoryBox is currently paused for scheduled maintenance. Please check back and try again shortly.",
         },
       },
     },

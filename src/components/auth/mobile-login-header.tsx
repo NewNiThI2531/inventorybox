@@ -11,24 +11,24 @@ export function MobileLoginHeader({ app, t }: MobileLoginHeaderProps) {
     <header className="w-full max-w-[460px] lg:hidden">
       {/* Compact brand block for small screens where the desktop preview is hidden. */}
       <div className="flex items-center gap-3">
-        <div className="grid size-11 shrink-0 place-items-center rounded-lg bg-[#0C2C5B] text-white shadow-[0_8px_20px_rgba(12,44,91,0.14)]">
+        <div className="grid size-10 shrink-0 place-items-center rounded-md bg-[#1A477A] text-white">
           <LockKeyhole className="size-5" aria-hidden="true" />
         </div>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-slate-950">
+          <p className="truncate text-sm font-semibold text-[var(--app-text)]">
             {app.name}
           </p>
-          <p className="truncate text-xs text-slate-500">
+          <p className="truncate text-xs text-[var(--app-muted)]">
             {app.tagline}
           </p>
         </div>
       </div>
 
-      <div className="app-soft-panel mt-7 rounded-2xl p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#3381B1]">
+      <div className="app-soft-panel mt-5 rounded-lg p-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--app-accent)]">
           {t.privateWorkspace}
         </p>
-        <h1 className="mt-2 text-2xl font-bold leading-tight text-slate-950 sm:text-3xl">
+        <h1 className="mt-1.5 text-2xl font-bold leading-tight text-[var(--app-text)] sm:text-3xl">
           {t.heading}
         </h1>
       </div>

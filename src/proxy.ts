@@ -4,6 +4,10 @@ import {
   getAuthCookieName,
   isValidSessionToken,
 } from "./lib/auth/session";
+import {
+  getSiteStatus,
+  normalizeHostname,
+} from "./lib/maintenance/site-status";
 
 const protectedRoutes = [
   "/dashboard",
@@ -16,8 +20,52 @@ const protectedRoutes = [
   "/settings",
 ];
 
+function shouldSkipMaintenanceCheck(pathname: string): boolean {
+  return (
+    pathname === "/maintenance" ||
+    pathname.startsWith("/maintenance/") ||
+    pathname.startsWith("/_next/") ||
+    pathname.startsWith("/api/") ||
+    pathname === "/favicon.ico" ||
+    pathname === "/icon.png" ||
+    pathname === "/apple-icon.png"
+  );
+}
+
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+
+  if (!shouldSkipMaintenanceCheck(pathname)) {
+    const hostname = normalizeHostname(
+      request.headers.get("x-forwarded-host") || request.headers.get("host"),
+      request.nextUrl.hostname
+    );
+
+    if (hostname) {
+      const status = await getSiteStatus(hostname);
+      if (status.maintenance) {
+        const requestHeaders = new Headers(request.headers);
+        if (status.siteName) {
+          requestHeaders.set("x-maintenance-site-name", status.siteName);
+        }
+        if (status.runtimeState) {
+          requestHeaders.set(
+            "x-maintenance-runtime-state",
+            status.runtimeState
+          );
+        }
+        if (status.updatedAt) {
+          requestHeaders.set("x-maintenance-updated-at", status.updatedAt);
+        }
+
+        return NextResponse.rewrite(new URL("/maintenance", request.url), {
+          request: {
+            headers: requestHeaders,
+          },
+        });
+      }
+    }
+  }
 
   const isProtectedRoute = protectedRoutes.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
@@ -45,13 +93,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/dashboard/:path*",
-    "/items/:path*",
-    "/notes/:path*",
-    "/expenses/:path*",
-    "/bills/:path*",
-    "/running/:path*",
-    "/workouts/:path*",
-    "/settings/:path*",
+    "/((?!api|_next/static|_next/image|_next/webpack-hmr|maintenance|favicon\\.ico|icon\\.png|apple-icon\\.png|robots\\.txt|sitemap\\.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map|woff|woff2|ttf|otf)$).*)",
   ],
 };
