@@ -9,16 +9,7 @@ import {
   normalizeHostname,
 } from "./lib/maintenance/site-status";
 
-const protectedRoutes = [
-  "/dashboard",
-  "/items",
-  "/notes",
-  "/expenses",
-  "/bills",
-  "/running",
-  "/workouts",
-  "/settings",
-];
+const protectedRoutes = ["/dashboard", "/items", "/settings"];
 
 function shouldSkipMaintenanceCheck(pathname: string): boolean {
   return (

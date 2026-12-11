@@ -9,11 +9,6 @@ import { getNeonDatabaseUrl } from "./config";
 const ALLOWED_TABLES = new Set<SupabaseTableName>([
   "items",
   "shopping_cart_items",
-  "notes",
-  "expenses",
-  "bills",
-  "running_records",
-  "workouts",
 ]);
 
 const DATE_ONLY_COLUMNS = new Set(["date", "due_date"]);

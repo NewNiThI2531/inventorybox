@@ -1,13 +1,6 @@
 import { createSupabaseServerClient } from "./server";
 
-export type SupabaseTableName =
-  | "items"
-  | "shopping_cart_items"
-  | "notes"
-  | "expenses"
-  | "bills"
-  | "running_records"
-  | "workouts";
+export type SupabaseTableName = "items" | "shopping_cart_items";
 
 export type SupabaseRecord = { id: string };
 

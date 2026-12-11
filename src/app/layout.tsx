@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "InventoryBox",
-  description: "Personal dashboard for items, notes, expenses, and bills.",
+  description: "Personal inventory tracker for your everyday items and shopping list.",
 };
 
 export default async function RootLayout({
