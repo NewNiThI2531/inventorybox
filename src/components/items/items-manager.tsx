@@ -464,7 +464,7 @@ export function ItemsManager({ initialItems, locale }: ItemsManagerProps) {
             locale={locale}
           />
 
-          <div className="rounded-xl border border-[#D8E2EA] bg-[#FAFCFE] p-5 shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
+          <div className="rounded-md border border-[#D8E2EA] bg-[#FAFCFE] p-5 shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
             <h2 className="text-lg font-bold text-slate-950">{copy.quickAdd}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-500">
               {copy.quickAddDescription}
@@ -616,7 +616,7 @@ function CategoryDonutChart({
   }, []);
 
   return (
-    <section className="app-panel category-dashboard rounded-2xl p-5">
+    <section className="app-panel category-dashboard rounded-lg p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[#3381B1]">
@@ -628,7 +628,7 @@ function CategoryDonutChart({
             {copy.description}
           </p>
         </div>
-        <span className="category-dashboard-icon grid size-10 shrink-0 place-items-center rounded-xl text-[#0C2C5B]">
+        <span className="category-dashboard-icon grid size-10 shrink-0 place-items-center rounded-md text-[#0C2C5B]">
           <ChartPie className="size-5" aria-hidden="true" />
         </span>
       </div>
@@ -711,7 +711,7 @@ function CategoryDonutChart({
                   }
                   onMouseEnter={() => setActiveCategory(item.category)}
                   onMouseLeave={() => setActiveCategory(null)}
-                  className={`category-legend-row group rounded-xl px-3 py-2.5 text-left transition ${
+                  className={`category-legend-row group rounded-md px-3 py-2.5 text-left transition ${
                     isActive ? "category-legend-row-active" : ""
                   }`}
                   aria-pressed={isActive}
@@ -747,7 +747,7 @@ function CategoryDonutChart({
               );
             })
           ) : (
-            <div className="category-empty-state rounded-xl px-4 py-5 text-center text-sm font-semibold text-slate-500">
+            <div className="category-empty-state rounded-md px-4 py-5 text-center text-sm font-semibold text-slate-500">
               {copy.empty}
             </div>
           )}
@@ -778,7 +778,7 @@ export function ShoppingList({
   );
 
   return (
-    <section className="rounded-xl border border-[#D8E2EA] bg-[#FAFCFE] shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
+    <section className="rounded-md border border-[#D8E2EA] bg-[#FAFCFE] shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
       <div className="border-b border-slate-100 p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -823,7 +823,7 @@ export function ShoppingList({
         {items.map((item) => (
               <article
                 key={item.id}
-                className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3 shadow-[0_10px_24px_rgba(12,44,91,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(12,44,91,0.1)]"
+                className="rounded-md border border-[var(--app-border)] bg-[var(--app-surface)] p-3 shadow-[0_10px_24px_rgba(12,44,91,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(12,44,91,0.1)]"
               >
             <ItemImage item={item} />
 
@@ -924,7 +924,7 @@ function AddItemModal({
 }) {
   return (
     <div className="fixed inset-0 z-50 grid place-items-end bg-[#0C2C5B]/50 p-0 sm:place-items-center sm:p-6">
-      <div className="no-scrollbar max-h-[92svh] w-full overflow-y-auto rounded-t-2xl bg-[var(--app-surface)] text-[var(--app-text)] shadow-xl sm:max-w-3xl sm:rounded-2xl">
+      <div className="no-scrollbar max-h-[92svh] w-full overflow-y-auto rounded-t-2xl bg-[var(--app-surface)] text-[var(--app-text)] shadow-xl sm:max-w-3xl sm:rounded-lg">
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[var(--app-border)] bg-[var(--app-surface)] px-5 py-4">
           <div>
             <p className="text-sm font-semibold text-[#0C2C5B]">
@@ -1224,7 +1224,7 @@ function ItemList({
   onDeleteItem: (item: PersonalItem) => void;
 }) {
   return (
-    <div className="rounded-xl border border-[#D8E2EA] bg-[#FAFCFE] shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
+    <div className="rounded-md border border-[#D8E2EA] bg-[#FAFCFE] shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
       <div className="border-b border-slate-100 p-5">
         <h2 className="text-lg font-bold text-slate-950">{copy.itemRecords}</h2>
         <p className="mt-1 text-sm text-slate-500">
@@ -1384,7 +1384,7 @@ function formatPrice(item: PersonalItem) {
 
 function SummaryCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-[#D8E2EA] bg-[#FAFCFE] p-4 shadow-[0_8px_22px_rgba(12,44,91,0.05)]">
+    <div className="rounded-md border border-[#D8E2EA] bg-[#FAFCFE] p-4 shadow-[0_8px_22px_rgba(12,44,91,0.05)]">
       <p className="text-sm font-medium text-slate-500">{label}</p>
       <p className="mt-2 text-2xl font-bold text-slate-950">{value}</p>
     </div>

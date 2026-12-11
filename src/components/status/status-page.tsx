@@ -97,7 +97,7 @@ function formatUpdatedAt(value: string, locale: Locale): string | null {
 
 function BrandMark() {
   return (
-    <span className="grid size-9 shrink-0 place-items-center rounded-md bg-[#1A477A] text-white">
+    <span className="grid size-9 shrink-0 place-items-center rounded bg-[#1A477A] text-white">
       <svg
         viewBox="0 0 120 120"
         role="img"
@@ -246,11 +246,11 @@ export function StatusPage({
       <div className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-12 lg:py-16">
         <section
           aria-labelledby="status-page-title"
-          className="app-panel relative w-full max-w-2xl overflow-hidden rounded-xl p-6 sm:p-9"
+          className="app-panel relative w-full max-w-2xl overflow-hidden rounded-lg p-6 sm:p-9"
         >
           <div className="relative">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="app-status-pill inline-flex items-center gap-2 rounded-md px-3 py-1 text-xs font-semibold tracking-wide">
+              <span className="app-status-pill inline-flex items-center gap-2 rounded px-3 py-1 text-xs font-semibold tracking-wide">
                 <span className={`size-2 rounded-full ${visual.dotClass}`} />
                 <span className="tabular-nums">HTTP {code}</span>
                 <span className="opacity-40" aria-hidden="true">
@@ -266,7 +266,7 @@ export function StatusPage({
 
             <div className="mt-7 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
               <div
-                className={`cute-icon grid size-14 shrink-0 place-items-center rounded-lg sm:size-16 ${visual.toneIconClass}`}
+                className={`cute-icon grid size-14 shrink-0 place-items-center rounded-md sm:size-16 ${visual.toneIconClass}`}
               >
                 <StatusIcon
                   className="relative z-10 size-7 sm:size-8"
@@ -295,7 +295,7 @@ export function StatusPage({
             </p>
 
             {code === 503 ? (
-              <div className="app-soft-panel mt-6 rounded-lg p-4 text-sm">
+              <div className="app-soft-panel mt-6 rounded-md p-4 text-sm">
                 <p className="font-semibold text-[var(--app-text)]">
                   {meta.maintenanceNote}
                 </p>
@@ -321,7 +321,7 @@ export function StatusPage({
             ) : null}
 
             {code === 500 && errorDigest ? (
-              <div className="app-soft-panel mt-6 flex flex-wrap items-center justify-between gap-2 rounded-lg px-4 py-3 text-xs text-[var(--app-muted)]">
+              <div className="app-soft-panel mt-6 flex flex-wrap items-center justify-between gap-2 rounded-md px-4 py-3 text-xs text-[var(--app-muted)]">
                 <span className="font-semibold">{meta.referenceCode}</span>
                 <code className="rounded bg-[var(--app-surface-muted)] px-2.5 py-1 font-mono font-semibold tabular-nums text-[var(--app-text)]">
                   {errorDigest}
@@ -334,7 +334,7 @@ export function StatusPage({
                 <>
                   {renderLink(
                     "/login",
-                    "app-primary-action inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20",
+                    "app-primary-action inline-flex h-11 items-center justify-center gap-2 rounded px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20",
                     <>
                       <LogIn className="size-4" aria-hidden="true" />
                       <span>{actions.signIn}</span>
@@ -342,7 +342,7 @@ export function StatusPage({
                   )}
                   {renderLink(
                     "/",
-                    "app-secondary-action inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20",
+                    "app-secondary-action inline-flex h-11 items-center justify-center gap-2 rounded px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20",
                     <>
                       <Home className="size-4" aria-hidden="true" />
                       <span>{actions.backToHome}</span>
@@ -354,14 +354,14 @@ export function StatusPage({
                   <button
                     type="button"
                     onClick={handleRetry}
-                    className="app-primary-action inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20"
+                    className="app-primary-action inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20"
                   >
                     <RefreshCw className="size-4" aria-hidden="true" />
                     <span>{actions.tryAgain}</span>
                   </button>
                   {renderLink(
                     "/",
-                    "app-secondary-action inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20",
+                    "app-secondary-action inline-flex h-11 items-center justify-center gap-2 rounded px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20",
                     <>
                       <Home className="size-4" aria-hidden="true" />
                       <span>{actions.backToHome}</span>
@@ -372,7 +372,7 @@ export function StatusPage({
                 <>
                   {renderLink(
                     "/",
-                    "app-primary-action inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20",
+                    "app-primary-action inline-flex h-11 items-center justify-center gap-2 rounded px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20",
                     <>
                       <Home className="size-4" aria-hidden="true" />
                       <span>{actions.backToHome}</span>
@@ -380,7 +380,7 @@ export function StatusPage({
                   )}
                   {renderLink(
                     "/dashboard",
-                    "app-secondary-action inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20",
+                    "app-secondary-action inline-flex h-11 items-center justify-center gap-2 rounded px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20",
                     <>
                       <LayoutDashboard className="size-4" aria-hidden="true" />
                       <span>{actions.openDashboard}</span>
@@ -391,7 +391,7 @@ export function StatusPage({
                 <>
                   {renderLink(
                     "/",
-                    "app-primary-action inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20",
+                    "app-primary-action inline-flex h-11 items-center justify-center gap-2 rounded px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20",
                     <>
                       <Home className="size-4" aria-hidden="true" />
                       <span>{actions.backToHome}</span>
@@ -400,7 +400,7 @@ export function StatusPage({
                   <button
                     type="button"
                     onClick={handleGoBack}
-                    className="app-secondary-action inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20"
+                    className="app-secondary-action inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20"
                   >
                     <ArrowLeft className="size-4" aria-hidden="true" />
                     <span>{actions.goBack}</span>

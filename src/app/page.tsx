@@ -40,7 +40,7 @@ export default async function HomePage() {
             href="/"
             className="inline-flex items-center gap-3 text-lg font-bold text-[var(--app-text)]"
           >
-            <span className="grid size-9 place-items-center rounded-md bg-[#1A477A] text-xs font-black tracking-wide text-white">
+            <span className="grid size-9 place-items-center rounded bg-[#1A477A] text-xs font-black tracking-wide text-white">
               IB
             </span>
             InventoryBox
@@ -51,7 +51,7 @@ export default async function HomePage() {
             <ThemeToggle />
             <Link
               href="/login"
-              className="app-primary-action inline-flex h-10 items-center rounded-md px-4 font-semibold transition"
+              className="app-primary-action inline-flex h-9 items-center rounded px-4 font-semibold transition"
             >
               {t.landing.login}
             </Link>
@@ -81,7 +81,7 @@ export default async function HomePage() {
           <div className="mt-8">
             <Link
               href="/login"
-              className="app-primary-action group inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-[#1A477A]/20"
+              className="app-primary-action group inline-flex h-11 items-center justify-center gap-2 rounded px-5 text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-[#1A477A]/20"
             >
               {t.landing.login}
               <ArrowRight
@@ -94,7 +94,7 @@ export default async function HomePage() {
 
         <section
           id="preview"
-          className="w-full overflow-hidden rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] shadow-[var(--app-shadow-strong)] lg:max-w-[40rem] lg:justify-self-end"
+          className="w-full overflow-hidden rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-surface)] shadow-[var(--app-shadow-strong)] lg:max-w-[40rem] lg:justify-self-end"
         >
           <div className="flex items-center justify-between bg-[#162336] px-5 py-3.5 text-white">
             <div>
@@ -120,7 +120,7 @@ export default async function HomePage() {
                   (item) => (
                     <div
                       key={item}
-                      className={`rounded-md px-3 py-2 ${
+                      className={`rounded px-3 py-2 ${
                         item === "Items"
                           ? "bg-white/15 font-semibold text-white"
                           : "text-slate-300"
@@ -140,11 +140,11 @@ export default async function HomePage() {
                   return (
                     <div
                       key={stat.label}
-                      className="rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] p-3.5"
+                      className="rounded-md border border-[var(--app-border)] bg-[var(--app-surface)] p-3.5"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div
-                          className={`cute-icon grid size-9 place-items-center rounded-md ${stat.tone}`}
+                          className={`cute-icon grid size-9 place-items-center rounded ${stat.tone}`}
                         >
                           <Icon className="size-4" aria-hidden="true" />
                         </div>
@@ -161,12 +161,12 @@ export default async function HomePage() {
                 })}
               </div>
 
-              <div className="mt-4 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] p-4">
+              <div className="mt-4 rounded-md border border-[var(--app-border)] bg-[var(--app-surface)] p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-semibold text-[var(--app-text)]">
                     {isTh ? "พร้อมใช้งานกับของใช้ของคุณ" : "Ready for your items"}
                   </p>
-                  <span className="rounded-md bg-[var(--app-signal-info-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--app-signal-info)]">
+                  <span className="rounded bg-[var(--app-signal-info-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--app-signal-info)]">
                     Items Only
                   </span>
                 </div>

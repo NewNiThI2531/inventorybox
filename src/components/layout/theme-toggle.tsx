@@ -34,7 +34,7 @@ export function ThemeToggle() {
       type="button"
       onClick={switchTheme}
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-      className="inline-flex size-10 cursor-pointer items-center justify-center rounded-md border border-[var(--app-border-strong)] bg-[var(--app-surface)] text-[var(--app-text)] transition duration-200 hover:bg-[var(--app-surface-muted)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20"
+      className="inline-flex size-9 cursor-pointer items-center justify-center rounded border border-[var(--app-border-strong)] bg-[var(--app-surface-soft)] text-[var(--app-text)] transition duration-200 hover:bg-[var(--app-surface-muted)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1A477A]/20"
     >
       {theme === "dark" ? (
         <Sun className="size-4 text-[#F3BC3C]" aria-hidden="true" />

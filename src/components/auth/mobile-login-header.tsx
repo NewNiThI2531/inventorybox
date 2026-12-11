@@ -11,7 +11,7 @@ export function MobileLoginHeader({ app, t }: MobileLoginHeaderProps) {
     <header className="w-full max-w-[460px] lg:hidden">
       {/* Compact brand block for small screens where the desktop preview is hidden. */}
       <div className="flex items-center gap-3">
-        <div className="grid size-10 shrink-0 place-items-center rounded-md bg-[#1A477A] text-white">
+        <div className="grid size-10 shrink-0 place-items-center rounded bg-[#1A477A] text-white">
           <LockKeyhole className="size-5" aria-hidden="true" />
         </div>
         <div className="min-w-0">
@@ -24,7 +24,7 @@ export function MobileLoginHeader({ app, t }: MobileLoginHeaderProps) {
         </div>
       </div>
 
-      <div className="app-soft-panel mt-5 rounded-lg p-4">
+      <div className="app-soft-panel mt-5 rounded-md p-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-[var(--app-accent)]">
           {t.privateWorkspace}
         </p>

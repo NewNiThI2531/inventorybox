@@ -4,9 +4,9 @@ export default function Loading() {
       <div className="grid min-h-svh place-items-center px-4 py-10">
         <section
           aria-label="Loading InventoryBox"
-          className="app-panel relative w-full max-w-md overflow-hidden rounded-xl px-6 py-8 text-center sm:px-8"
+          className="app-panel relative w-full max-w-md overflow-hidden rounded-lg px-6 py-8 text-center sm:px-8"
         >
-          <div className="relative mx-auto grid size-24 place-items-center rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-soft)]">
+          <div className="relative mx-auto grid size-24 place-items-center rounded-md border border-[var(--app-border)] bg-[var(--app-surface-soft)]">
             <svg
               viewBox="0 0 120 120"
               role="img"

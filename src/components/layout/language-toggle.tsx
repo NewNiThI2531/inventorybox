@@ -32,16 +32,16 @@ export function LanguageToggle({ currentLocale }: LanguageToggleProps) {
   }
 
   return (
-    <div className="inline-flex rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-1 shadow-sm">
+    <div className="inline-flex rounded border border-[var(--app-border-strong)] bg-[var(--app-surface-soft)] p-0.5">
       {(["th", "en"] as const).map((locale) => (
         <button
           key={locale}
           type="button"
           disabled={isPending}
           onClick={() => switchLanguage(locale)}
-          className={`h-8 rounded-md px-3 text-xs font-bold uppercase transition ${
+          className={`h-8 cursor-pointer rounded-sm px-2.5 text-xs font-bold uppercase transition ${
             locale === currentLocale
-              ? "bg-[#0C2C5B] text-white"
+              ? "bg-[#1A477A] text-white"
               : "text-[var(--app-muted)] hover:bg-[var(--app-surface-muted)] hover:text-[var(--app-text)]"
           }`}
         >

@@ -129,7 +129,7 @@ export function BarcodeScanner({
 
   return (
     <div className="fixed inset-0 z-[70] grid place-items-end bg-[#0C2C5B]/60 p-0 sm:place-items-center sm:p-6">
-      <div className="w-full rounded-t-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-5 shadow-xl sm:max-w-lg sm:rounded-2xl">
+      <div className="w-full rounded-t-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-5 shadow-xl sm:max-w-lg sm:rounded-lg">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-lg font-bold text-slate-950">{title}</h2>
@@ -146,7 +146,7 @@ export function BarcodeScanner({
           </button>
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-xl border border-[var(--app-border)] bg-black">
+        <div className="mt-4 overflow-hidden rounded-md border border-[var(--app-border)] bg-black">
           <video
             ref={videoRef}
             className="aspect-video w-full object-cover"

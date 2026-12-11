@@ -22,7 +22,7 @@ export default async function LoginPage() {
             <div className="flex items-center justify-between gap-3">
               <Link
                 href="/"
-                className="app-button-secondary inline-flex w-fit items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold transition"
+                className="app-button-secondary inline-flex w-fit items-center gap-2 rounded px-3 py-2 text-sm font-semibold transition"
               >
                 <ArrowLeft className="size-4" aria-hidden="true" />
                 {t.common.backToHome}

@@ -48,10 +48,10 @@ export function ShoppingListPage() {
   return (
     <main className="app-page">
       <div className="app-shell max-w-6xl">
-        <header className="app-page-header rounded-2xl p-5">
+        <header className="app-page-header rounded-lg p-5">
           <Link
             href="/items"
-            className="app-secondary-action inline-flex rounded-xl px-3 py-2 text-sm font-bold transition hover:-translate-y-0.5"
+            className="app-secondary-action inline-flex rounded-md px-3 py-2 text-sm font-bold transition hover:-translate-y-0.5"
           >
             Back to items
           </Link>
@@ -68,7 +68,7 @@ export function ShoppingListPage() {
 
             <div className="flex flex-wrap items-center gap-2">
               <ThemeToggle />
-              <div className="app-status-pill rounded-xl px-4 py-3 text-sm font-semibold">
+              <div className="app-status-pill rounded-md px-4 py-3 text-sm font-semibold">
                 {visibleItems.length} items
               </div>
             </div>

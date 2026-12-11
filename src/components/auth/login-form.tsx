@@ -64,11 +64,11 @@ export function LoginForm({ labels }: LoginFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="app-panel w-full rounded-xl p-6 sm:p-8"
+      className="app-panel w-full rounded-lg p-6 sm:p-8"
     >
       {/* Header */}
       <div className="mb-6 sm:mb-7">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-md border border-[var(--app-border)] bg-[var(--app-surface-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--app-muted)] sm:mb-5">
+        <div className="mb-4 inline-flex items-center gap-2 rounded border border-[var(--app-border)] bg-[var(--app-surface-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--app-muted)] sm:mb-5">
           <span className="size-1.5 rounded-full bg-[var(--app-accent)]" />
           <ShieldCheck
             className="size-3.5 text-[var(--app-primary)]"
@@ -78,7 +78,7 @@ export function LoginForm({ labels }: LoginFormProps) {
         </div>
 
         <h2 className="flex items-center gap-3 text-2xl font-bold tracking-tight text-[var(--app-text)] sm:text-3xl">
-          <span className="grid size-10 shrink-0 place-items-center rounded-md border border-[var(--app-border)] bg-[var(--app-surface-soft)] text-[var(--app-primary)]">
+          <span className="grid size-10 shrink-0 place-items-center rounded border border-[var(--app-border)] bg-[var(--app-surface-soft)] text-[var(--app-primary)]">
             <LockKeyhole className="size-5" aria-hidden="true" />
           </span>
           {labels.title}
@@ -106,7 +106,7 @@ export function LoginForm({ labels }: LoginFormProps) {
           type={isPasswordVisible ? "text" : "password"}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          className="h-12 w-full rounded-md border border-[var(--app-border-strong)] bg-[var(--app-surface)] px-10 pr-24 text-base text-[var(--app-text)] outline-none transition placeholder:text-[var(--app-muted)] focus:border-[var(--app-primary)] focus:ring-4 focus:ring-[#1A477A]/15"
+          className="h-12 w-full rounded border border-[var(--app-border-strong)] bg-[var(--app-surface-soft)] px-10 pr-24 text-base text-[var(--app-text)] outline-none transition placeholder:text-[var(--app-muted)] focus:border-[var(--app-primary)] focus:bg-[var(--app-surface)] focus:ring-4 focus:ring-[#1A477A]/15"
           placeholder={labels.passwordPlaceholder}
           autoComplete="current-password"
           required
@@ -140,7 +140,7 @@ export function LoginForm({ labels }: LoginFormProps) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="app-button-primary mt-5 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold text-white transition focus:outline-none focus:ring-4 focus:ring-[#1A477A]/20 disabled:cursor-not-allowed disabled:opacity-60"
+        className="app-button-primary mt-5 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded px-4 text-sm font-semibold text-white transition focus:outline-none focus:ring-4 focus:ring-[#1A477A]/20 disabled:cursor-not-allowed disabled:opacity-60"
       >
         <LockKeyhole className="size-4" aria-hidden="true" />
         {isSubmitting ? labels.submitting : labels.submit}
@@ -158,7 +158,7 @@ export function LoginForm({ labels }: LoginFormProps) {
         </button>
 
         {showRecoveryHint ? (
-          <div className="app-soft-panel w-full rounded-lg px-3.5 py-3 text-left text-xs leading-5 text-[var(--app-muted)]">
+          <div className="app-soft-panel w-full rounded-md px-3.5 py-3 text-left text-xs leading-5 text-[var(--app-muted)]">
             {labels.forgotPasswordHint}
           </div>
         ) : null}

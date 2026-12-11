@@ -209,7 +209,7 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
-      <section className="app-panel overflow-hidden rounded-2xl">
+      <section className="app-panel overflow-hidden rounded-lg">
         <div className="border-b border-[var(--app-border)] p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -239,7 +239,7 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
                 type="button"
                 onClick={() => void refreshItems()}
                 disabled={isRefreshing}
-                className="app-secondary-action inline-flex h-10 items-center justify-center gap-2 rounded-xl px-3 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-60"
+                className="app-secondary-action inline-flex h-10 items-center justify-center gap-2 rounded-md px-3 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <RefreshCw
                   className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`}
@@ -247,7 +247,7 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
                 />
                 {locale === "th" ? "อัปเดต" : "Refresh"}
               </button>
-              <div className="inline-flex h-10 items-center rounded-xl bg-[#0C2C5B] px-4 text-sm font-black text-white shadow-[0_12px_28px_rgba(12,44,91,0.16)]">
+              <div className="inline-flex h-10 items-center rounded-md bg-[#0C2C5B] px-4 text-sm font-black text-white shadow-[0_12px_28px_rgba(12,44,91,0.16)]">
                 {items.length} {copy.items}
               </div>
             </div>
@@ -255,7 +255,7 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
         </div>
 
         {message ? (
-          <div className="mx-5 mt-5 rounded-xl border border-[#3381B1]/25 bg-[#E8F3F8] px-4 py-3 text-sm font-bold text-[#0C2C5B]">
+          <div className="mx-5 mt-5 rounded-md border border-[#3381B1]/25 bg-[#E8F3F8] px-4 py-3 text-sm font-bold text-[#0C2C5B]">
             {message}
           </div>
         ) : null}
@@ -283,7 +283,7 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
                   <button
                     type="button"
                     onClick={() => removeItem(item.id)}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#F18846]/35 bg-[#FFF0E7] px-4 text-sm font-bold text-[#9A3F16] transition hover:-translate-y-0.5 hover:bg-[#F8D0BA]"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-[#F18846]/35 bg-[#FFF0E7] px-4 text-sm font-bold text-[#9A3F16] transition hover:-translate-y-0.5 hover:bg-[#F8D0BA]"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                     {copy.remove}
@@ -302,7 +302,7 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
             </p>
             <Link
               href="/items/cart"
-              className="app-primary-action mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold"
+              className="app-primary-action mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-sm font-bold"
             >
               <Plus className="size-4" aria-hidden="true" />
               {copy.addMore}
@@ -312,7 +312,7 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
       </section>
 
       <aside className="lg:sticky lg:top-5 lg:self-start">
-        <div className="rounded-2xl border border-[#0C2C5B]/20 bg-[var(--app-surface)] p-5 shadow-[0_18px_40px_rgba(12,44,91,0.14)]">
+        <div className="rounded-lg border border-[#0C2C5B]/20 bg-[var(--app-surface)] p-5 shadow-[0_18px_40px_rgba(12,44,91,0.14)]">
           <p className="text-sm font-bold text-slate-500">{copy.total}</p>
           <p className="mt-1 text-3xl font-black text-slate-950">
             {total.toLocaleString()} THB
@@ -323,21 +323,21 @@ export function PendingCartPage({ locale }: PendingCartPageProps) {
               type="button"
               onClick={saveAll}
               disabled={!items.length || isSaving}
-              className="app-primary-action inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-black transition disabled:cursor-not-allowed disabled:opacity-60"
+              className="app-primary-action inline-flex h-12 items-center justify-center gap-2 rounded-md px-5 text-sm font-black transition disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Save className="size-4" aria-hidden="true" />
               {isSaving ? copy.saving : copy.saveAll}
             </button>
             <Link
               href="/items/cart"
-              className="app-secondary-action inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold"
+              className="app-secondary-action inline-flex h-12 items-center justify-center gap-2 rounded-md px-5 text-sm font-bold"
             >
               <Plus className="size-4" aria-hidden="true" />
               {copy.addMore}
             </Link>
             <Link
               href="/items"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold text-[#0C2C5B] transition hover:bg-[#E8F3F8]"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-md px-5 text-sm font-bold text-[#0C2C5B] transition hover:bg-[#E8F3F8]"
             >
               <ArrowLeft className="size-4" aria-hidden="true" />
               {copy.backToItems}
@@ -354,7 +354,7 @@ function PendingThumb({ item }: { item: ShoppingCartItem }) {
 
   if (imageUrl) {
     return (
-      <div className="size-20 overflow-hidden rounded-2xl bg-[var(--app-surface-muted)] shadow-sm">
+      <div className="size-20 overflow-hidden rounded-lg bg-[var(--app-surface-muted)] shadow-sm">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageUrl} alt={item.name} className="h-full w-full object-cover" />
       </div>
@@ -362,7 +362,7 @@ function PendingThumb({ item }: { item: ShoppingCartItem }) {
   }
 
   return (
-    <div className="grid size-20 place-items-center rounded-2xl border border-[#B8DDF0] bg-[linear-gradient(135deg,#E8F3F8,#FFF7DF)] text-sm font-black text-[#0C2C5B] shadow-sm">
+    <div className="grid size-20 place-items-center rounded-lg border border-[#B8DDF0] bg-[linear-gradient(135deg,#E8F3F8,#FFF7DF)] text-sm font-black text-[#0C2C5B] shadow-sm">
       {item.name.slice(0, 2).toUpperCase() || "IB"}
     </div>
   );

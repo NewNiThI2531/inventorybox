@@ -276,7 +276,7 @@ export function ItemsCartPage({ locale }: ItemsCartPageProps) {
 
   return (
     <div className="grid gap-6 xl:grid-cols-[360px_1fr]">
-      <section className="rounded-xl border border-[#D8E2EA] bg-[#FAFCFE] p-5 shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
+      <section className="rounded-md border border-[#D8E2EA] bg-[#FAFCFE] p-5 shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-lg font-bold text-slate-950">
@@ -389,7 +389,7 @@ export function ItemsCartPage({ locale }: ItemsCartPageProps) {
       </section>
 
       <section className="grid gap-6">
-        <section className="rounded-xl border border-[#D8E2EA] bg-[#FAFCFE] p-5 shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
+        <section className="rounded-md border border-[#D8E2EA] bg-[#FAFCFE] p-5 shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-lg font-bold text-slate-950">
@@ -399,7 +399,7 @@ export function ItemsCartPage({ locale }: ItemsCartPageProps) {
                 {copy.cartDescription}
               </p>
             </div>
-            <div className="rounded-2xl bg-[#0C2C5B] px-5 py-3 text-white shadow-[0_12px_26px_rgba(12,44,91,0.18)]">
+            <div className="rounded-lg bg-[#0C2C5B] px-5 py-3 text-white shadow-[0_12px_26px_rgba(12,44,91,0.18)]">
               <p className="text-xs font-semibold text-[#BAE3FA]">
                 {copy.total}
               </p>
@@ -416,7 +416,7 @@ export function ItemsCartPage({ locale }: ItemsCartPageProps) {
           ) : null}
         </section>
 
-        <section className="rounded-xl border border-[#D8E2EA] bg-[#FAFCFE] shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
+        <section className="rounded-md border border-[#D8E2EA] bg-[#FAFCFE] shadow-[0_10px_30px_rgba(12,44,91,0.06)]">
           {cartItems.length ? (
             <div className="divide-y divide-slate-100">
               {cartItems.map((item) => (
@@ -460,7 +460,7 @@ export function ItemsCartPage({ locale }: ItemsCartPageProps) {
           )}
         </section>
 
-        <div className="sticky bottom-4 z-10 rounded-2xl border border-[#0C2C5B]/20 bg-[var(--app-surface)] p-4 shadow-[0_18px_40px_rgba(12,44,91,0.18)]">
+        <div className="sticky bottom-4 z-10 rounded-lg border border-[#0C2C5B]/20 bg-[var(--app-surface)] p-4 shadow-[0_18px_40px_rgba(12,44,91,0.18)]">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-slate-500">
@@ -490,7 +490,7 @@ function CartThumb({ item }: { item: ShoppingCartItem }) {
 
   if (imageUrl) {
     return (
-      <div className="size-[4.5rem] overflow-hidden rounded-xl bg-[var(--app-surface-muted)]">
+      <div className="size-[4.5rem] overflow-hidden rounded-md bg-[var(--app-surface-muted)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageUrl} alt={item.name} className="h-full w-full object-cover" />
       </div>
@@ -498,7 +498,7 @@ function CartThumb({ item }: { item: ShoppingCartItem }) {
   }
 
   return (
-    <div className="grid size-[4.5rem] place-items-center rounded-xl border border-[var(--app-border)] bg-[linear-gradient(135deg,#E8F3F8,#FFF7DF)] text-sm font-black text-[#0C2C5B]">
+    <div className="grid size-[4.5rem] place-items-center rounded-md border border-[var(--app-border)] bg-[linear-gradient(135deg,#E8F3F8,#FFF7DF)] text-sm font-black text-[#0C2C5B]">
       {item.name.slice(0, 2).toUpperCase() || "IB"}
     </div>
   );

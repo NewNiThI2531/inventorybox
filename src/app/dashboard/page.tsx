@@ -84,9 +84,9 @@ export default async function DashboardPage() {
     <main className="app-page">
       <div className="app-shell">
         {/* Top navigation */}
-        <header className="app-panel flex flex-col gap-4 rounded-xl px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <header className="app-panel flex flex-col gap-4 rounded-lg px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div className="flex items-center gap-3">
-            <div className="grid size-9 shrink-0 place-items-center rounded-md bg-[#1A477A] text-xs font-black tracking-wide text-white">
+            <div className="grid size-9 shrink-0 place-items-center rounded bg-[#1A477A] text-xs font-black tracking-wide text-white">
               IB
             </div>
             <div>
@@ -104,7 +104,7 @@ export default async function DashboardPage() {
             <ThemeToggle />
             <Link
               href="/settings"
-              className="app-secondary-action inline-flex h-10 items-center gap-2 rounded-md px-3.5 py-2 text-sm font-semibold transition"
+              className="app-secondary-action inline-flex h-9 items-center gap-2 rounded px-3.5 py-2 text-sm font-semibold transition"
             >
               <Settings className="size-4" aria-hidden="true" />
               {t.common.settings}
@@ -117,7 +117,7 @@ export default async function DashboardPage() {
         </header>
 
         {/* Primary actions */}
-        <section className="app-panel grid gap-4 rounded-xl p-4 sm:grid-cols-[1fr_auto] sm:items-center sm:p-5">
+        <section className="app-panel grid gap-4 rounded-lg border-l-4 border-l-[var(--app-primary)] p-4 sm:grid-cols-[1fr_auto] sm:items-center sm:p-5">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--app-accent)]">
               InventoryBox · Items
@@ -135,26 +135,26 @@ export default async function DashboardPage() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/items"
-              className="app-button-primary inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition"
+              className="app-button-primary inline-flex h-10 items-center justify-center gap-2 rounded px-4 text-sm font-semibold transition"
             >
               <Package className="size-4" aria-hidden="true" />
               {isTh ? "เปิดคลังของใช้" : "Open Items"}
             </Link>
             <Link
               href="/items/cart"
-              className="app-secondary-action inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition"
+              className="app-secondary-action inline-flex h-10 items-center justify-center gap-2 rounded px-4 text-sm font-semibold transition"
             >
               <ShoppingCart className="size-4" aria-hidden="true" />
               {isTh ? "ตะกร้าซื้อของ" : "Shop Basket"}
             </Link>
             <Link
               href="/items/pending"
-              className="app-secondary-action inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition"
+              className="app-secondary-action inline-flex h-10 items-center justify-center gap-2 rounded px-4 text-sm font-semibold transition"
             >
               <ShoppingBag className="size-4" aria-hidden="true" />
               {isTh ? "รายการรอจ่าย" : "Pending Cart"}
               {pendingCartCount > 0 ? (
-                <span className="rounded bg-[var(--app-accent)] px-1.5 py-0.5 text-xs font-bold tabular-nums text-white">
+                <span className="rounded-sm bg-[var(--app-accent)] px-1.5 py-0.5 text-xs font-bold tabular-nums text-white">
                   {pendingCartCount}
                 </span>
               ) : null}
@@ -166,13 +166,13 @@ export default async function DashboardPage() {
         <section className="grid grid-cols-2 gap-3">
           <Link
             href="/items"
-            className="rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] p-4 transition hover:border-[var(--app-border-strong)]"
+            className="app-panel rounded-lg border-t-2 border-t-[var(--app-signal-info)] p-4 transition hover:border-[var(--app-border-strong)]"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="cute-icon tone-icon-blue grid size-9 place-items-center rounded-md">
+              <span className="cute-icon tone-icon-blue grid size-9 place-items-center rounded">
                 <Package className="size-4" aria-hidden="true" />
               </span>
-              <span className="size-2 rounded-full bg-[#4F8FAF]" />
+              <span className="size-2 rounded-full bg-[var(--app-signal-info)]" />
             </div>
             <p className="mt-3 text-xs font-semibold text-[var(--app-muted)]">
               {isTh ? "ของใช้ทั้งหมด" : "Total Items"}
@@ -187,13 +187,13 @@ export default async function DashboardPage() {
 
           <Link
             href="/items/pending"
-            className="rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] p-4 transition hover:border-[var(--app-border-strong)]"
+            className="app-panel rounded-lg border-t-2 border-t-[var(--app-accent)] p-4 transition hover:border-[var(--app-border-strong)]"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="cute-icon tone-icon-orange grid size-9 place-items-center rounded-md">
+              <span className="cute-icon tone-icon-orange grid size-9 place-items-center rounded">
                 <ShoppingBag className="size-4" aria-hidden="true" />
               </span>
-              <span className="size-2 rounded-full bg-[#C4542D]" />
+              <span className="size-2 rounded-full bg-[var(--app-accent)]" />
             </div>
             <p className="mt-3 text-xs font-semibold text-[var(--app-muted)]">
               {isTh ? "รายการรอจ่าย" : "Pending Cart"}
@@ -208,7 +208,7 @@ export default async function DashboardPage() {
         </section>
 
         {/* Quick access */}
-        <section className="app-panel rounded-xl p-4 sm:p-5">
+        <section className="app-panel rounded-lg p-4 sm:p-5">
           <div>
             <h2 className="text-lg font-bold text-[var(--app-text)]">
               {t.dashboard.quickAccess}
@@ -225,11 +225,11 @@ export default async function DashboardPage() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="group rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] p-4 transition hover:border-[var(--app-border-strong)]"
+                  className="app-soft-panel group rounded-md p-4 transition hover:border-[var(--app-border-strong)] hover:bg-[var(--app-surface-muted)]"
                 >
                   <div className="flex items-center gap-3">
                     <div
-                      className={`cute-icon grid size-10 shrink-0 place-items-center rounded-md ${link.tone}`}
+                      className={`cute-icon grid size-10 shrink-0 place-items-center rounded ${link.tone}`}
                     >
                       <Icon className="size-5" aria-hidden="true" />
                     </div>
@@ -253,10 +253,10 @@ export default async function DashboardPage() {
         </section>
 
         {/* Recent items */}
-        <section className="app-panel rounded-xl p-4 sm:p-5">
+        <section className="app-panel rounded-lg p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="inline-flex items-center gap-2 text-lg font-bold text-[var(--app-text)]">
-              <span className="cute-icon tone-icon-blue grid size-8 place-items-center rounded-md">
+              <span className="cute-icon tone-icon-blue grid size-8 place-items-center rounded">
                 <Package className="size-4" aria-hidden="true" />
               </span>
               {t.dashboard.recentItems}
@@ -269,7 +269,7 @@ export default async function DashboardPage() {
             </Link>
           </div>
 
-          <div className="mt-4 divide-y divide-[var(--app-border)]">
+          <div className="mt-4 divide-y divide-[var(--app-border)] rounded-md border border-[var(--app-border)] bg-[var(--app-surface-soft)] px-4">
             {recentItems.length > 0 ? (
               recentItems.map((item) => (
                 <Link
@@ -285,7 +285,7 @@ export default async function DashboardPage() {
                 </Link>
               ))
             ) : (
-              <div className="rounded-lg border border-dashed border-[var(--app-border)] bg-[var(--app-surface-soft)] p-4 text-sm text-[var(--app-muted)]">
+              <div className="py-4 text-sm text-[var(--app-muted)]">
                 {isTh
                   ? "ยังไม่มีข้อมูลของใช้ เพิ่มรายการแรกได้จากหน้าคลังของใช้"
                   : "No items yet. Add your first item from the Items page."}
